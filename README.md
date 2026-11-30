@@ -82,3 +82,5 @@ AwesomeIntelligence/
 ---
 
 **AI不够酷 - 打造最酷的AI解决方案** 🚀
+
+<!-- deploy retrigger: publish Hermes article batch, 2026-11-30 -->
