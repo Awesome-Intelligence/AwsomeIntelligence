@@ -67,6 +67,10 @@ AwesomeIntelligence/
 - **手机端**: ≤ 480px
 - **超小屏**: ≤ 320px
 
+## 📝 博客
+
+英文博客（开源 AI 工具评测与实操教程）：https://blog.awesomeintelligence.top/blog/
+
 ## 🤝 贡献
 
 欢迎提交Issue和Pull Request！请确保遵循现有的代码风格和设计规范。
