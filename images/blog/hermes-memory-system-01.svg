@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">~/.hermes/memories/ — less, but sharper</text>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="34">
+    <text x="140" y="225" fill="#e6edf3">├── <tspan fill="#58a6ff" font-weight="bold">working memory</tspan><tspan fill="#8b949e" font-size="26"> — context window · compressed at 80%</tspan></text>
+    <text x="140" y="305" fill="#e6edf3">├── <tspan fill="#d29922">episodic memory</tspan><tspan fill="#8b949e" font-size="26"> — session summaries, decisions kept</tspan></text>
+    <text x="140" y="385" fill="#e6edf3">└── <tspan fill="#3fb950">MEMORY.md</tspan><tspan fill="#8b949e" font-size="26"> — a 2,200-character budget, curated</tspan></text>
+  </g>
+  <text x="140" y="490" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="26" fill="#8b949e">$ an agent that remembers everything recalls nothing</text>
+</svg>

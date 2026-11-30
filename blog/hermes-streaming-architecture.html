@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>Generate Once, Display Everywhere: Inside Hermes Agent's Streaming Architecture | Awesome Intelligence Blog</title>
+    <meta name="description" content="One token stream, five screens: a terminal, a web UI, and chat platforms that can only edit messages. The callback protocol, thread-safe queue, buffering discipline, and stream filters that let Hermes Agent stream everywhere at once.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://awesomeintelligence.top/blog/hermes-streaming-architecture.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Generate Once, Display Everywhere: Inside Hermes Agent's Streaming Architecture">
+    <meta property="og:description" content="One token stream feeding a terminal, a web UI, and three chat platforms at once — the callback, queue, and buffering tricks that make it work.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesomeintelligence.top/blog/hermes-streaming-architecture.html">
+    <meta property="og:image" content="https://awesomeintelligence.top/images/blog/hermes-streaming-architecture-01.svg">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta property="article:modified_time" content="2026-11-30">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="Streaming">
+    <meta property="article:tag" content="Hermes Agent">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Generate Once, Display Everywhere: Inside Hermes Agent's Streaming Architecture">
+    <meta name="twitter:description" content="One token stream feeding a terminal, a web UI, and three chat platforms at once — the callback, queue, and buffering tricks that make it work.">
+    <meta name="twitter:image" content="https://awesomeintelligence.top/images/blog/hermes-streaming-architecture-01.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Generate Once, Display Everywhere: Inside Hermes Agent's Streaming Architecture",
+        "description": "One token stream, five screens: a terminal, a web UI, and chat platforms that can only edit messages. The callback protocol, thread-safe queue, buffering discipline, and stream filters that let Hermes Agent stream everywhere at once.",
+        "image": "https://awesomeintelligence.top/images/blog/hermes-streaming-architecture-01.svg",
+        "datePublished": "2026-11-30",
+        "dateModified": "2026-11-30",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://awesomeintelligence.top/blog/hermes-streaming-architecture.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">Generate Once, Display Everywhere: Inside Hermes Agent's Streaming Architecture</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-11-30">Nov 30, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">AI Agents</span>
+                        <span class="tag">Streaming</span>
+                        <span class="tag">Hermes Agent</span>
+                    </div>
+
+                    <!-- Hero image -->
+                    <img class="post-hero-img" src="../images/blog/hermes-streaming-architecture-01.svg" alt="One agent token stream fanning out through a queue to a terminal, a web UI, and chat platforms">
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <p>Streaming is table stakes for AI products now: users expect to watch the answer appear, not stare at a spinner and receive a wall of text. The simple version — one client, one screen, a WebSocket — is an afternoon's work.</p>
+                        <p>The hard version is the one real agents live in. The same response has to appear in a terminal window, in a web UI, and inside Telegram, Discord, and Slack conversations — simultaneously — where each destination plays by different rules, and one of them doesn't even have a streaming API. <a href="https://hermes-agent.nousresearch.com/">Hermes Agent</a> solves it with a design worth studying: generate the response exactly once, then fan it out through a callback to as many consumers as care to listen. The transferable ideas are less about streaming itself than about decoupling, buffering, and respecting other platforms' rate limits.</p>
+
+                        <h2>One producer, one callback, one sentinel</h2>
+                        <p>The agent's conversation loop accepts a <code>stream_callback</code>. As tokens arrive from the model, each delta is handed to the callback. When the response ends, the callback is invoked one final time with <code>None</code> — the sentinel that means "done." The stream is interruptible, so a user can stop generation mid-flight and every consumer hears about that too.</p>
+                        <p>What matters is what the producer does <em>not</em> know. It does not know how many consumers exist, who they are, or what they do with the text. Adding a new destination never touches the agent: you register another callback and the tokens start flowing to it. The conversation engine and the presentation layer evolve independently, which is exactly what you want when the presentation layer has five members and counting.</p>
+                        <p>The sentinel deserves its own sentence, because so many homegrown streaming designs get it wrong: completion is part of the protocol, not a side channel. Consumers need a definitive end signal to finalize — render the completed Markdown, settle the message, record the status. Hermes' completion event carries that status explicitly: <code>complete</code>, <code>interrupted</code>, or <code>error</code>, with the reasoning trace attached for surfaces that want to show it. "The tokens stopped" is not a status; the protocol says which of the three actually happened.</p>
+
+                        <h2>Every consumer lives under different laws</h2>
+                        <p>Hermes' consumers share one small interface — essentially two methods, <em>edit the in-progress message with this delta</em> and <em>finalize with the complete text</em> — but what those methods do differs completely by destination:</p>
+                        <ul>
+                            <li><strong>The CLI</strong> prints to a terminal, line-buffered, with the model's reasoning tags filtered out and a spinner for the gaps. Its constraints are human eyes and terminal rendering.</li>
+                            <li><strong>The web/desktop UI gateway</strong> speaks JSON-RPC over WebSocket, emitting events: <code>message.delta</code> carrying the new text (plus an optional pre-rendered version), and <code>message.complete</code> at the end. Its constraints are protocol shape and how much rendering work to push to the client.</li>
+                            <li><strong>Chat platforms</strong> — Telegram, Discord, Slack — have no streaming API at all. The consumer sends one ordinary message, captures its ID, and then <em>edits that message</em> as the text grows, finalizing it when the stream ends. Its constraints are the platform's edit rate limits and message length caps.</li>
+                        </ul>
+                        <p>Two design choices make this manageable. First, the platform law lives <em>inside</em> each consumer; the interface stays clean, so the fan-out code never grows a thicket of per-platform conditionals. Second, the delta event's rendered field is optional: a capable server can ship pre-rendered HTML so a thin client stays thin, while a client that prefers raw text ignores the field. Fidelity versus client effort becomes a per-consumer choice instead of a global compromise.</p>
+
+                        <h2>The token is not the unit of display</h2>
+                        <p>Here is the mismatch at the center of all streaming design: generation is fast and bursty, while displays are slow and rate-limited. A chat platform typically tolerates a message edit roughly every second and a half; edit faster and the API starts rejecting you. A terminal that prints character-by-character flickers and scrolls unpleasantly. Painting every token is not "more live" — it is just broken in five different ways.</p>
+                        <p>So consumers buffer. Deltas accumulate, and the consumer flushes on a timer matched to its platform — about every 1.5 seconds for the chat bridges — appending a block cursor (<code>▉</code>) at the tail of the in-progress message so it reads as alive rather than stalled. The terminal flushes on line boundaries instead of a timer: a line is the natural unit a human reads, and printing whole lines kills the flicker.</p>
+                        <p>The principle generalizes beyond chat bots: <strong>decouple the generation rate from the display rate, with a buffer sized by your strictest consumer.</strong> What makes a stream feel responsive is a steady cadence of visible progress — the cursor, the growing text — not fidelity to the token rate. The token stream is an internal detail; the display should never have to survive it raw.</p>
+
+                        <h2>A queue where the threads meet</h2>
+                        <p>Underneath the fan-out sits an unglamorous component doing the load-bearing work. The agent produces tokens on its own thread, driven by a blocking streaming call. The platform consumers live in an async world. Between them sits a thread-safe queue: the producer drops deltas in; an async task drains the queue and distributes them to every registered platform.</p>
+                        <p>This buys two properties that direct callbacks cannot. <strong>Backpressure absorption:</strong> if a platform is slow — an edit call hanging on a bad network — the queue soaks up the difference instead of stalling token generation for everyone else. <strong>Failure isolation:</strong> one consumer's exception is one consumer's problem; the stream, and the other four screens, carry on. Multi-consumer streaming that skips the queue tends to work beautifully in the demo and fall over the first time a real platform has a slow minute.</p>
+
+                        <h2>Filter what the user should never see — even mid-tag</h2>
+                        <p>Models that reason out loud emit their scratchpad inside tags — <code>&lt;think&gt;…&lt;/think&gt;</code> and its cousins. Users should see the answer, not the deliberation, so consumers filter reasoning blocks from the visible stream.</p>
+                        <p>Filtering a stream is not filtering a document, and the difference is a classic bug farm. A tag does not respect chunk boundaries: one delta can end with <code>&lt;thi</code> and the next begin with <code>nk&gt;</code>. A regular expression over each chunk sees two harmless fragments and leaks the reasoning between them. The correct implementation is a small state machine — tracking whether it is currently inside a reasoning block, and holding back any tail fragment that might be the start of a tag until the next chunk resolves the ambiguity.</p>
+                        <p>The same chunk-boundary discipline shows up elsewhere in Hermes: retrieved memory is injected into the model's context wrapped in marker tags, and a scrubber strips those markers from anything user-visible — again as a state machine with a carry-over buffer, because a marker split across chunks defeats naive replacement just as reliably. The rule to steal: <strong>any stream filter must be written against arbitrary chunk splits, not against the text you hope to receive.</strong> Test it by splitting your sample input at every position; the bugs live exactly at the seams.</p>
+
+                        <h2>When the platform pushes back</h2>
+                        <p>Edits fail in production: rate limits, network blips, a platform API having a moment. The chat consumers answer with adaptive backoff — retry the failed edit after a growing wait (1.5 seconds, then 3, then 6) rather than hammering the API that just refused them or silently dropping the message. The stream may arrive at that screen a few seconds late; it arrives.</p>
+                        <p>Markdown is the other friction point. Rendering half-arrived Markdown produces visual oddities — an unclosed code fence swallows everything after it, a table renders as rubble until its last row lands. Hermes' consumers that render incrementally accept the oddity as the price of liveness, which is one more reason the rendered form is optional and the finalize step re-renders the complete text: whatever the in-progress display looked like, the settled message is rendered from the full, final string.</p>
+
+                        <h2>Five rules to steal</h2>
+                        <ol>
+                            <li><strong>Define the callback protocol first.</strong> Deltas in, a sentinel for done, an explicit status on completion — complete, interrupted, or error.</li>
+                            <li><strong>Give every consumer the same small interface.</strong> Edit-with-delta and finalize-with-full-text; hide each platform's law inside its own implementation.</li>
+                            <li><strong>Buffer to the strictest consumer's rate.</strong> Flush on a timer or a line boundary, show a cursor, and never paint per token.</li>
+                            <li><strong>Bridge threads with a queue, not shared state.</strong> It absorbs backpressure and keeps one slow platform from stalling the rest.</li>
+                            <li><strong>Write stream filters as state machines.</strong> Chunks split tags; hold back ambiguous tails until the next chunk decides.</li>
+                        </ol>
+                        <p>The usual caveat applies: Hermes moves fast, so treat event names and timings as a snapshot of the design rather than a fixed specification. The architecture underneath — one producer, a fan-out, per-consumer discipline — is the durable part.</p>
+                        <p>That is the real lesson of the design. Streaming feels like a rendering feature, but it is actually an exercise in respecting boundaries: between generation and display, between threads, between your system and platforms whose rules you do not control. Get the boundaries right, and "display everywhere" stops being five integrations. It becomes one stream, politely introduced to five rooms.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="hermes-api-failure-handling.html">
+                            <small>← Previous</small>
+                            Retry Is Not a Strategy: Inside Hermes Agent's Failure-Recovery System
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>
