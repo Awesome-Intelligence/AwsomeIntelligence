@@ -41,3 +41,6 @@ bower_components/
 # Misc
 .DS_Store
 .vercel
+
+# Local design preview screenshots
+.preview/

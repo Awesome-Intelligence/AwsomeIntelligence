@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#20211e">
+    <meta name="color-scheme" content="light">
     <meta name="application-name" content="AI不够酷">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -20,10 +21,10 @@
     <meta property="og:description" content="专注于AI媒体、AI应用和智能体研发的创新科技公司">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://zackal007.github.io/AwsomeIntelligence">
-    <meta property="og:image" content="https://zackal007.github.io/AwsomeIntelligence/images/logo.jpg">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    <meta property="og:image" content="https://zackal007.github.io/AwsomeIntelligence/images/logo.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1126">
+    <meta property="og:image:height" content="966">
     <meta property="og:site_name" content="AI不够酷">
     <meta property="og:locale" content="zh_CN">
     
@@ -31,18 +32,18 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AI不够酷 | Awesome Intelligence">
     <meta name="twitter:description" content="专注于AI媒体、AI应用和智能体研发的创新科技公司">
-    <meta name="twitter:image" content="https://zackal007.github.io/AwsomeIntelligence/images/logo.jpg">
+    <meta name="twitter:image" content="https://zackal007.github.io/AwsomeIntelligence/images/logo.png">
     <meta name="twitter:url" content="https://zackal007.github.io/AwsomeIntelligence">
     
     <!-- 预加载关键资源 -->
     <link rel="preload" href="css/style.css" as="style">
     <link rel="preload" href="css/responsive.css" as="style">
     <link rel="preload" href="js/main.js" as="script">
-    <link rel="preload" href="images/logo.jpg" as="image">
+    <link rel="preload" href="images/logo.png" as="image">
     
     <!-- 网站图标 (Favicon) -->
-    <link rel="icon" type="image/jpeg" href="images/logo.jpg">
-    <link rel="apple-touch-icon" href="images/logo.jpg">
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="apple-touch-icon" href="images/logo.png">
     
     <!-- CSS文件 -->
     <link rel="stylesheet" href="css/style.css">
@@ -57,7 +58,7 @@
         "alternateName": "Awesome Intelligence",
         "description": "专注于AI媒体、AI应用和智能体研发的创新科技公司",
         "url": "https://zackal007.github.io/AwsomeIntelligence",
-        "logo": "https://zackal007.github.io/AwsomeIntelligence/images/logo.jpg",
+        "logo": "https://zackal007.github.io/AwsomeIntelligence/images/logo.png",
         "foundingDate": "2024",
         "contactPoint": {
             "@type": "ContactPoint",
@@ -88,7 +89,7 @@
 </head>
 <body>
     <!-- 滚动进度条 -->
-    <div class="scroll-progress"></div>
+    <div class="scroll-progress" aria-hidden="true"></div>
     
     <!-- 跳转到主要内容的链接（可访问性） -->
     <a href="#main-content" class="skip-link">跳转到主要内容</a>
@@ -96,20 +97,75 @@
     <!-- 头部导航 -->
     <header role="banner">
         <div class="container header-container">
-            <a href="#" class="logo" aria-label="返回首页">AI不够酷</a>
+            <a href="#" class="logo" aria-label="AI不够酷 首页">
+                <span class="logo-mark" aria-hidden="true">AI</span>
+                <span class="logo-lockup">
+                    <span class="logo-text">AI不够酷</span>
+                    <span class="logo-sub">Awesome Intelligence</span>
+                </span>
+            </a>
             <nav class="nav-links" role="navigation" aria-label="主导航">
-                <a href="#agent">Agent Universe</a>
-                <a href="#ai-applications">够酷APP</a>
-                <a href="#contact">联系</a>
+                <a href="#agent"><span class="nav-index" aria-hidden="true">01</span>Agent Universe</a>
+                <a href="#ai-applications"><span class="nav-index" aria-hidden="true">02</span>够酷APP</a>
+                <a href="#contact"><span class="nav-index" aria-hidden="true">03</span>联系</a>
             </nav>
         </div>
     </header>
 
     <!-- 英雄区域 -->
     <section class="hero" aria-labelledby="hero-heading">
-        <div class="container">
-            <h1 id="hero-heading">AI不够酷 - Awesome Intelligence</h1>
-            <p>专注于AI媒体、AI应用和智能体研发的创新科技公司</p>
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <p class="eyebrow">AI 媒体 · AI 应用 · 智能体研发</p>
+                <h1 id="hero-heading">AI不够酷</h1>
+                <p class="hero-latin">Awesome Intelligence</p>
+                <p class="hero-desc">专注于AI媒体、AI应用和<span class="nowrap">智能体</span>研发的创新科技公司</p>
+                <div class="hero-actions">
+                    <a href="#agent" class="text-link">浏览产品矩阵 <span aria-hidden="true">↓</span></a>
+                </div>
+            </div>
+
+            <aside class="hero-panel" aria-labelledby="index-label">
+                <div class="halftone-band" aria-hidden="true"></div>
+                <p class="panel-label" id="index-label">Index / 页面索引</p>
+                <ol class="panel-list">
+                    <li>
+                        <a href="#agent">
+                            <span class="panel-num" aria-hidden="true">01</span>
+                            <span class="panel-copy">
+                                <span class="panel-title">Agent Universe</span>
+                                <span class="panel-desc">AI 智能体产品矩阵</span>
+                            </span>
+                            <span class="panel-arrow" aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#ai-applications">
+                            <span class="panel-num" aria-hidden="true">02</span>
+                            <span class="panel-copy">
+                                <span class="panel-title">够酷APP</span>
+                                <span class="panel-desc">自研 AI 应用</span>
+                            </span>
+                            <span class="panel-arrow" aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#contact">
+                            <span class="panel-num" aria-hidden="true">03</span>
+                            <span class="panel-copy">
+                                <span class="panel-title">联系</span>
+                                <span class="panel-desc">合作与定制化方案</span>
+                            </span>
+                            <span class="panel-arrow" aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                </ol>
+                <ul class="panel-tags" aria-label="业务方向">
+                    <li>AI 媒体</li>
+                    <li>AI 应用</li>
+                    <li>智能体</li>
+                </ul>
+            </aside>
         </div>
     </section>
 
@@ -119,30 +175,52 @@
         <section class="module-section" id="agent" aria-labelledby="agent-heading">
             <div class="container">
                 <div class="section-title">
+                    <p class="section-kicker">Section 01 / Agents</p>
                     <h2 id="agent-heading">Agent Universe</h2>
-                    <p>AI 智能体产品矩阵</p>
+                    <p class="section-desc">AI 智能体产品矩阵</p>
                 </div>
 
-                <div class="services-grid">
-                    <article class="service-card service-card-feature" role="article">
-                        <h3>Agent-Z</h3>
-                        <p>企业级 AI Agent 系统，构建真正自主决策、自我进化的智能体生态，让 AI 从工具进化为伙伴。</p>
-                        <div class="repo-links">
-                            <a href="https://agentz.top" target="_blank" rel="noopener noreferrer" class="repo-link repo-link-home">
-                                主页 <span class="repo-link-arrow">→</span>
-                            </a>
-                            <a href="https://github.com/Awesome-Intelligence/Agent-Z" target="_blank" rel="noopener noreferrer" class="repo-link repo-link-github">
-                                GitHub <span class="repo-link-arrow">→</span>
-                            </a>
-                            <a href="https://gitee.com/awesome-intelligence/agent-z" target="_blank" rel="noopener noreferrer" class="repo-link repo-link-gitee">
-                                Gitee <span class="repo-link-arrow">→</span>
-                            </a>
+                <div class="record-list">
+                    <article class="record record-current" aria-labelledby="agent-z-heading">
+                        <p class="record-index" aria-hidden="true">01</p>
+                        <div class="record-body">
+                            <div class="record-head">
+                                <h3 id="agent-z-heading">Agent-Z</h3>
+                                <div class="record-badges">
+                                    <span class="tag tag-current">当前</span>
+                                    <span class="status">
+                                        <span class="status-mark status-mark-filled" aria-hidden="true"></span>已上线
+                                    </span>
+                                </div>
+                            </div>
+                            <p>企业级 AI Agent 系统，构建真正自主决策、自我进化的智能体生态，让 AI 从工具进化为伙伴。</p>
+                            <div class="repo-links">
+                                <a href="https://agentz.top" target="_blank" rel="noopener noreferrer" class="repo-link repo-link-home">
+                                    主页 <span class="repo-link-arrow" aria-hidden="true">→</span>
+                                </a>
+                                <a href="https://github.com/Awesome-Intelligence/Agent-Z" target="_blank" rel="noopener noreferrer" class="repo-link repo-link-github">
+                                    GitHub <span class="repo-link-arrow" aria-hidden="true">→</span>
+                                </a>
+                                <a href="https://gitee.com/awesome-intelligence/agent-z" target="_blank" rel="noopener noreferrer" class="repo-link repo-link-gitee">
+                                    Gitee <span class="repo-link-arrow" aria-hidden="true">→</span>
+                                </a>
+                            </div>
                         </div>
                     </article>
-                    <article class="service-card service-card-coming-soon" role="article">
-                        <span class="coming-soon-badge">Coming Soon</span>
-                        <h3>Agent Zoo</h3>
-                        <p>全新的智能体产品，正在孕育中。</p>
+
+                    <article class="record" aria-labelledby="agent-zoo-heading">
+                        <p class="record-index" aria-hidden="true">02</p>
+                        <div class="record-body">
+                            <div class="record-head">
+                                <h3 id="agent-zoo-heading">Agent Zoo</h3>
+                                <div class="record-badges">
+                                    <span class="status">
+                                        <span class="status-mark status-mark-hollow" aria-hidden="true"></span>筹备中
+                                    </span>
+                                </div>
+                            </div>
+                            <p>全新的智能体产品，正在孕育中。</p>
+                        </div>
                     </article>
                 </div>
             </div>
@@ -152,72 +230,112 @@
         <section class="module-section" id="ai-applications" aria-labelledby="ai-applications-heading">
             <div class="container">
                 <div class="section-title">
+                    <p class="section-kicker">Section 02 / Apps</p>
                     <h2 id="ai-applications-heading">够酷APP</h2>
-                    <p>自研产品，用AI技术解决真实问题</p>
+                    <p class="section-desc">自研产品，用AI技术解决真实问题</p>
                 </div>
 
-                <div class="apps-showcase">
-                    <!-- Amazing Life 系列 -->
-                    <div class="app-series-card">
-                        <div class="app-series-header">
-                            <a href="https://amazinglife.top" target="_blank" rel="noopener noreferrer">
-                                <h3>Amazing Life</h3>
-                                <p>用AI让生活更美好</p>
+                <div class="app-ledger">
+                    <!-- Trace 系列 -->
+                    <section class="app-group" aria-labelledby="trace-heading">
+                        <div class="app-group-header">
+                            <div class="app-group-copy">
+                                <p class="app-group-kicker">Series 01</p>
+                                <h3 id="trace-heading">Trace</h3>
+                                <p class="app-group-desc">用AI让生活更美好</p>
+                            </div>
+                            <a class="app-group-link" href="https://amazinglife.top" target="_blank" rel="noopener noreferrer">
+                                amazinglife.top <span aria-hidden="true">↗</span>
                             </a>
                         </div>
-                        <div class="app-series-items">
+                        <ul class="app-rows">
                             <!-- 自我管理 -->
-                            <article class="app-item-card" role="article">
-                                <img src="images/app-selfmanager.png" alt="自我管理 App 图标" class="app-icon-img" loading="lazy">
-                                <div class="app-item-content">
+                            <li class="app-row">
+                                <span class="app-row-index" aria-hidden="true">01</span>
+                                <img src="images/app-selfmanager.png" alt="" class="app-icon-img" width="52" height="52" loading="lazy">
+                                <div class="app-row-body">
                                     <h4>自我管理</h4>
                                     <p>为自己打造的效率工具</p>
-                                    <a href="https://apps.apple.com/cn/app/%E8%87%AA%E6%88%91%E7%AE%A1%E7%90%86/id6755297908" target="_blank" rel="noopener noreferrer">下载 →</a>
                                 </div>
-                            </article>
+                                <div class="app-row-meta">
+                                    <span class="app-row-platform">iOS</span>
+                                    <a class="app-row-action" href="https://apps.apple.com/cn/app/%E8%87%AA%E6%88%91%E7%AE%A1%E7%90%86/id6755297908" target="_blank" rel="noopener noreferrer">
+                                        App Store <span aria-hidden="true">↗</span>
+                                    </a>
+                                </div>
+                            </li>
                             <!-- 空位 app -->
-                            <article class="app-item-card app-placeholder" role="article">
-                                <div class="app-placeholder-icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                            <li class="app-row">
+                                <span class="app-row-index" aria-hidden="true">02</span>
+                                <div class="app-icon-placeholder" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                                 </div>
-                                <div class="app-item-content">
+                                <div class="app-row-body">
                                     <h4>即将上线</h4>
                                     <p>更多应用正在开发中</p>
-                                    <span class="app-coming-soon">敬请期待</span>
                                 </div>
-                            </article>
-                        </div>
-                    </div>
+                                <div class="app-row-meta">
+                                    <span class="status">
+                                        <span class="status-mark status-mark-hollow" aria-hidden="true"></span>未上架
+                                    </span>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
 
-                    <!-- Whererer 独立卡片 -->
-                    <article class="app-showcase-card" role="article">
-                        <div class="app-visual">
-                            <img src="images/app-whererer.png" alt="Whererer App 图标" class="app-icon-img" loading="lazy">
+                    <!-- Whererer 独立应用 -->
+                    <section class="app-group" aria-labelledby="whererer-heading">
+                        <div class="app-group-header">
+                            <div class="app-group-copy">
+                                <p class="app-group-kicker">App 02 / Independent</p>
+                                <h3 id="whererer-heading">Whererer</h3>
+                                <p class="app-group-desc">Apple Watch 收纳助手</p>
+                            </div>
+                            <span class="app-group-note">独立应用</span>
                         </div>
-                        <div class="app-content">
-                            <h3>Whererer</h3>
-                            <p class="app-subtitle">Apple Watch 收纳助手</p>
-                            <a href="https://apps.apple.com/cn/app/whererer/id6747628063" class="app-link" target="_blank" rel="noopener noreferrer">
-                                下载 <span class="app-link-arrow">→</span>
-                            </a>
-                        </div>
-                    </article>
+                        <ul class="app-rows">
+                            <li class="app-row">
+                                <span class="app-row-index" aria-hidden="true">01</span>
+                                <img src="images/app-whererer.png" alt="" class="app-icon-img" width="52" height="52" loading="lazy">
+                                <div class="app-row-body">
+                                    <h4>Whererer</h4>
+                                    <p>Apple Watch 收纳助手</p>
+                                </div>
+                                <div class="app-row-meta">
+                                    <span class="app-row-platform">iOS</span>
+                                    <a class="app-row-action" href="https://apps.apple.com/cn/app/whererer/id6747628063" target="_blank" rel="noopener noreferrer">
+                                        App Store <span aria-hidden="true">↗</span>
+                                    </a>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
                 </div>
             </div>
         </section>
-
     </main>
 
     <!-- 联系我们 -->
     <section class="cta" id="contact" aria-labelledby="cta-heading">
         <div class="container">
-            <h2 id="cta-heading">想要快速构建你的智能体？</h2>
-            <p>欢迎联系我们，一起探讨合作与定制化方案。</p>
+            <div class="cta-panel">
+                <div class="cta-copy">
+                    <p class="cta-kicker">Contact / 联系</p>
+                    <h2 id="cta-heading">想要快速构建你的<span class="nowrap">智能体</span>？</h2>
+                    <p>欢迎联系我们，一起探讨合作与定制化方案。</p>
+                </div>
+                <div class="cta-actions">
+                    <a class="ink-action" href="mailto:contact@awesomeintelligence.ai">
+                        发送邮件 <span aria-hidden="true">→</span>
+                    </a>
+                    <p class="cta-email">contact@awesomeintelligence.ai</p>
+                </div>
+            </div>
         </div>
     </section>
 
     <!-- 返回顶部按钮 -->
-    <button class="back-to-top" aria-label="返回顶部" title="返回顶部">↑</button>
+    <button class="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">↑</button>
 
     <!-- 页脚 -->
     <footer role="contentinfo">
@@ -225,21 +343,25 @@
             <div class="footer-content">
                 <div class="footer-brand">
                     <span class="footer-logo">AI不够酷</span>
-                    <p>专注于AI媒体、AI应用和智能体研发的创新科技公司</p>
+                    <p>专注于AI媒体、AI应用和<span class="nowrap">智能体</span>研发的创新科技公司</p>
 
-                    <!-- 圆形社交按钮（图标来自 Kimi） -->
-                    <div class="footer-social">
-                        <button class="social-circle" data-qr="wechat-official" aria-label="微信公众号" title="微信公众号">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="16" viewBox="0 0 16 14" fill="currentColor"><path d="M5.717 0c2.86 0 5.229 1.756 5.65 4.05a4 4 0 0 0-.24-.005c-2.875 0-5.207 1.954-5.207 4.365 0 .395.064.777.182 1.14a6.8 6.8 0 0 1-2.193-.232l-.098-.027-2.067 1.052.553-1.73-.053-.033C.88 7.706 0 6.33 0 4.781 0 2.141 2.56.001 5.717 0m-1.99 2.357a.79.79 0 0 0-.802.778c0 .429.36.777.803.777a.79.79 0 0 0 .803-.777.79.79 0 0 0-.803-.778m3.98 0a.79.79 0 0 0-.803.778.79.79 0 0 0 .802.777.79.79 0 0 0 .803-.777.79.79 0 0 0-.803-.778"></path><path d="M11.17 4.4C13.839 4.4 16 6.207 16 8.437c0 1.31-.744 2.471-1.896 3.21l-.044.028.466 1.462-1.745-.89-.083.024c-.48.133-.994.207-1.527.207-2.668 0-4.831-1.81-4.831-4.04s2.163-4.04 4.83-4.04M9.49 6.39a.67.67 0 0 0-.678.657c0 .363.303.658.677.658a.67.67 0 0 0 .679-.658.67.67 0 0 0-.679-.656m3.36 0a.667.667 0 0 0-.677.657c0 .363.303.658.678.658a.67.67 0 0 0 .678-.658.67.67 0 0 0-.678-.656"></path></svg>
+                    <!-- 社交按钮（图标来自 Kimi） -->
+                    <div class="footer-social" role="group" aria-label="社交媒体">
+                        <button class="social-circle" type="button" data-qr="wechat-official" aria-label="微信公众号" aria-expanded="false" aria-controls="qr-tooltip" title="微信公众号">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="16" viewBox="0 0 16 14" fill="currentColor" aria-hidden="true"><path d="M5.717 0c2.86 0 5.229 1.756 5.65 4.05a4 4 0 0 0-.24-.005c-2.875 0-5.207 1.954-5.207 4.365 0 .395.064.777.182 1.14a6.8 6.8 0 0 1-2.193-.232l-.098-.027-2.067 1.052.553-1.73-.053-.033C.88 7.706 0 6.33 0 4.781 0 2.141 2.56.001 5.717 0m-1.99 2.357a.79.79 0 0 0-.802.778c0 .429.36.777.803.777a.79.79 0 0 0 .803-.777.79.79 0 0 0-.803-.778m3.98 0a.79.79 0 0 0-.803.778.79.79 0 0 0 .802.777.79.79 0 0 0 .803-.777.79.79 0 0 0-.803-.778"></path><path d="M11.17 4.4C13.839 4.4 16 6.207 16 8.437c0 1.31-.744 2.471-1.896 3.21l-.044.028.466 1.462-1.745-.89-.083.024c-.48.133-.994.207-1.527.207-2.668 0-4.831-1.81-4.831-4.04s2.163-4.04 4.83-4.04M9.49 6.39a.67.67 0 0 0-.678.657c0 .363.303.658.677.658a.67.67 0 0 0 .679-.658.67.67 0 0 0-.679-.656m3.36 0a.667.667 0 0 0-.677.657c0 .363.303.658.678.658a.67.67 0 0 0 .678-.658.67.67 0 0 0-.678-.656"></path></svg>
+                            <span>公众号</span>
                         </button>
-                        <button class="social-circle" data-qr="wechat-channel" aria-label="视频号" title="视频号">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z"/></svg>
+                        <button class="social-circle" type="button" data-qr="wechat-channel" aria-label="视频号" aria-expanded="false" aria-controls="qr-tooltip" title="视频号">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z"/></svg>
+                            <span>视频号</span>
                         </button>
-                        <button class="social-circle" data-qr="xiaohongshu" aria-label="小红书" title="小红书">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M6.34 14.458c.106-.231.195-.431.29-.628q.329-.607.59-1.247a.74.74 0 0 1 .88-.55c.557.039 1.116.01 1.698.01V4.794c-.391 0-.777-.014-1.16 0-.267.014-.36-.073-.353-.36.019-.685 0-1.374 0-2.091h5.428v1.664c0 .783 0 .783-.76.783h-.762v7.245h1.647c.664 0 .664 0 .664.697v1.46c0 .202-.05.305-.268.305q-3.866-.007-7.73-.006a1 1 0 0 1-.164-.034"></path><path d="M7.365 9.21c-.339.7-.637 1.324-.95 1.938a.3.3 0 0 1-.228.114c-.755 0-1.514.03-2.266-.026-.753-.056-1.054-.54-.754-1.28.342-.853.753-1.678 1.134-2.514.024-.053.042-.106.088-.223-.305 0-.572.007-.84 0a3 3 0 0 1-.646-.06.76.76 0 0 1-.652-.85.8.8 0 0 1 .074-.256c.457-1.098.97-2.175 1.464-3.256q.24-.532.51-1.05c.047-.09.155-.203.238-.207.706-.017 1.414-.009 2.184-.009-.067.172-.104.29-.156.399q-.648 1.356-1.301 2.709c-.088.183-.194.373.134.512.088-.47.44-.384.75-.384h1.784c-.075.178-.123.302-.178.42-.55 1.152-1.11 2.294-1.653 3.444-.223.469-.148.583.37.588.268-.008.538-.01.894-.01m-.97 2.834c-.419.839-.792 1.593-1.175 2.343a.26.26 0 0 1-.194.11 228 228 0 0 1-3.084-.058 2 2 0 0 1-.413-.11l.575-1.162c.188-.384.37-.767.572-1.133a.35.35 0 0 1 .247-.162c.942.047 1.884.112 2.828.17.19.01.369.002.644.002"></path></svg>
+                        <button class="social-circle" type="button" data-qr="xiaohongshu" aria-label="小红书" aria-expanded="false" aria-controls="qr-tooltip" title="小红书">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.34 14.458c.106-.231.195-.431.29-.628q.329-.607.59-1.247a.74.74 0 0 1 .88-.55c.557.039 1.116.01 1.698.01V4.794c-.391 0-.777-.014-1.16 0-.267.014-.36-.073-.353-.36.019-.685 0-1.374 0-2.091h5.428v1.664c0 .783 0 .783-.76.783h-.762v7.245h1.647c.664 0 .664 0 .664.697v1.46c0 .202-.05.305-.268.305q-3.866-.007-7.73-.006a1 1 0 0 1-.164-.034"></path><path d="M7.365 9.21c-.339.7-.637 1.324-.95 1.938a.3.3 0 0 1-.228.114c-.755 0-1.514.03-2.266-.026-.753-.056-1.054-.54-.754-1.28.342-.853.753-1.678 1.134-2.514.024-.053.042-.106.088-.223-.305 0-.572.007-.84 0a3 3 0 0 1-.646-.06.76.76 0 0 1-.652-.85.8.8 0 0 1 .074-.256c.457-1.098.97-2.175 1.464-3.256q.24-.532.51-1.05c.047-.09.155-.203.238-.207.706-.017 1.414-.009 2.184-.009-.067.172-.104.29-.156.399q-.648 1.356-1.301 2.709c-.088.183-.194.373.134.512.088-.47.44-.384.75-.384h1.784c-.075.178-.123.302-.178.42-.55 1.152-1.11 2.294-1.653 3.444-.223.469-.148.583.37.588.268-.008.538-.01.894-.01m-.97 2.834c-.419.839-.792 1.593-1.175 2.343a.26.26 0 0 1-.194.11 228 228 0 0 1-3.084-.058 2 2 0 0 1-.413-.11l.575-1.162c.188-.384.37-.767.572-1.133a.35.35 0 0 1 .247-.162c.942.047 1.884.112 2.828.17.19.01.369.002.644.002"></path></svg>
+                            <span>小红书</span>
                         </button>
-                        <button class="social-circle" data-qr="bilibili" aria-label="哔哩哔哩" title="哔哩哔哩">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><g clip-path="url(#clip-bili)"><path d="M5.64 2.874 4.22 1.498s-.223-.273.153-.582c.377-.307.396-.17.523-.086S7.01 2.874 7.01 2.874zm4.718.051 1.42-1.376s.222-.273-.153-.582C11.249.66 11.228.797 11.1.88S8.99 2.925 8.99 2.925zm5.33 2.549c-.05-2.156-1.924-2.566-1.924-2.566s-9.6-.077-11.602 0C.16 3.473.313 5.474.313 5.474S.34 9.759.311 11.929c.216 2.17 1.889 2.514 1.889 2.514s.667.014 1.155.014c.05.14.089.82.847.82.757 0 .848-.82.848-.82s5.545-.027 6.005-.027c.027.232.14.86.9.848.756-.014.807-.9.807-.9s.256-.026 1.026 0c1.796-.333 1.9-2.438 1.9-2.438s-.024-4.31 0-6.466m-1.545 6.863a.61.61 0 0 1-.601.616H2.613a.61.61 0 0 1-.6-.616V5.099a.61.61 0 0 1 .6-.617h10.929c.332 0 .6.275.6.617zM3.163 7.143l3.209-.617.242 1.206-3.182.617zm9.984 0L9.94 6.526l-.245 1.206 3.184.617zm-6.532 2.99s.705 1.27 1.488-.411c.757 1.642 1.591.436 1.591.436l.474.309s-.885 1.424-2.053.347c-.988 1.077-2.027-.343-2.027-.343z"></path></g><defs><clipPath id="clip-bili"><path d="M0 0h16v16H0z"></path></clipPath></defs></svg>
+                        <button class="social-circle" type="button" data-qr="bilibili" aria-label="哔哩哔哩" aria-expanded="false" aria-controls="qr-tooltip" title="哔哩哔哩">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><g clip-path="url(#clip-bili)"><path d="M5.64 2.874 4.22 1.498s-.223-.273.153-.582c.377-.307.396-.17.523-.086S7.01 2.874 7.01 2.874zm4.718.051 1.42-1.376s.222-.273-.153-.582C11.249.66 11.228.797 11.1.88S8.99 2.925 8.99 2.925zm5.33 2.549c-.05-2.156-1.924-2.566-1.924-2.566s-9.6-.077-11.602 0C.16 3.473.313 5.474.313 5.474S.34 9.759.311 11.929c.216 2.17 1.889 2.514 1.889 2.514s.667.014 1.155.014c.05.14.089.82.847.82.757 0 .848-.82.848-.82s5.545-.027 6.005-.027c.027.232.14.86.9.848.756-.014.807-.9.807-.9s.256-.026 1.026 0c1.796-.333 1.9-2.438 1.9-2.438s-.024-4.31 0-6.466m-1.545 6.863a.61.61 0 0 1-.601.616H2.613a.61.61 0 0 1-.6-.616V5.099a.61.61 0 0 1 .6-.617h10.929c.332 0 .6.275.6.617zM3.163 7.143l3.209-.617.242 1.206-3.182.617zm9.984 0L9.94 6.526l-.245 1.206 3.184.617zm-6.532 2.99s.705 1.27 1.488-.411c.757 1.642 1.591.436 1.591.436l.474.309s-.885 1.424-2.053.347c-.988 1.077-2.027-.343-2.027-.343z"></path></g><defs><clipPath id="clip-bili"><path d="M0 0h16v16H0z"></path></clipPath></defs></svg>
+                            <span>B站</span>
                         </button>
                     </div>
 
@@ -269,20 +391,22 @@
                         <h4>联系</h4>
                         <ul>
                             <li><a href="#contact">联系我们</a></li>
+                            <li><a href="mailto:contact@awesomeintelligence.ai">邮件</a></li>
                         </ul>
                     </div>
                 </div>
             </div>
             <div class="footer-bottom">
                 <p>&copy; 2026 AI不够酷 (Awesome Intelligence). 保留所有权利.</p>
+                <p class="footer-note">AI 媒体 · AI 应用 · 智能体研发</p>
             </div>
         </div>
 
-        <!-- 二维码小浮窗（悬浮在圆球上方） -->
+        <!-- 二维码小浮窗（悬浮在按钮上方） -->
         <div class="qr-tooltip" id="qr-tooltip" role="tooltip" aria-hidden="true">
-            <img id="qr-tooltip-img" src="" alt="二维码">
+            <img id="qr-tooltip-img" alt="二维码" hidden>
             <span id="qr-tooltip-label"></span>
-            <div class="qr-tooltip-arrow"></div>
+            <div class="qr-tooltip-arrow" aria-hidden="true"></div>
         </div>
     </footer>
 
@@ -291,3 +415,4 @@
     <script src="js/navigation.js" defer></script>
 </body>
 </html>
+
