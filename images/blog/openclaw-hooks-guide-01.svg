@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">openclaw hooks — events in, actions out</text>
+
+  <!-- column headers -->
+  <text x="250" y="182" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#d29922" text-anchor="middle">EVENTS</text>
+  <text x="600" y="182" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#58a6ff" text-anchor="middle">HOOK</text>
+  <text x="950" y="182" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#3fb950" text-anchor="middle">ACTIONS</text>
+
+  <!-- event chips -->
+  <rect x="130" y="206" width="240" height="42" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="250" y="233" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle">gateway:startup</text>
+  <rect x="130" y="264" width="240" height="42" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="250" y="291" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle">agent:bootstrap</text>
+  <rect x="130" y="322" width="240" height="42" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="250" y="349" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle">command</text>
+  <rect x="130" y="380" width="240" height="42" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="250" y="407" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle">session:compress</text>
+
+  <!-- arrows: events into hook -->
+  <line x1="370" y1="227" x2="462" y2="290" stroke="#d29922" stroke-width="2.5"/>
+  <polygon points="466,294 452,290 460,278" fill="#d29922"/>
+  <line x1="370" y1="285" x2="462" y2="306" stroke="#d29922" stroke-width="2.5"/>
+  <polygon points="466,307 452,310 458,296" fill="#d29922"/>
+  <line x1="370" y1="343" x2="462" y2="330" stroke="#d29922" stroke-width="2.5"/>
+  <polygon points="466,330 453,338 454,322" fill="#d29922"/>
+  <line x1="370" y1="401" x2="462" y2="348" stroke="#d29922" stroke-width="2.5"/>
+  <polygon points="466,351 452,346 458,334" fill="#d29922"/>
+
+  <!-- central hook box -->
+  <rect x="470" y="252" width="260" height="140" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="600" y="300" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="27" fill="#e6edf3" text-anchor="middle">HOOK</text>
+  <text x="600" y="330" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#8b949e" text-anchor="middle">HOOK.md + handler.js</text>
+  <text x="600" y="360" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b949e" text-anchor="middle">register → trigger → run</text>
+
+  <!-- arrows: hook into actions -->
+  <line x1="730" y1="290" x2="822" y2="230" stroke="#3fb950" stroke-width="2.5"/>
+  <polygon points="826,227 812,224 820,238" fill="#3fb950"/>
+  <line x1="730" y1="308" x2="822" y2="288" stroke="#3fb950" stroke-width="2.5"/>
+  <polygon points="826,287 812,282 818,298" fill="#3fb950"/>
+  <line x1="730" y1="330" x2="822" y2="340" stroke="#3fb950" stroke-width="2.5"/>
+  <polygon points="826,341 812,346 812,330" fill="#3fb950"/>
+  <line x1="730" y1="350" x2="822" y2="398" stroke="#3fb950" stroke-width="2.5"/>
+  <polygon points="826,401 812,400 818,386" fill="#3fb950"/>
+
+  <!-- action chips -->
+  <rect x="830" y="206" width="260" height="42" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="960" y="233" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">run BOOT.md checklist</text>
+  <rect x="830" y="264" width="260" height="42" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="960" y="291" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">inject extra files</text>
+  <rect x="830" y="322" width="260" height="42" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="960" y="349" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">append JSONL audit log</text>
+  <rect x="830" y="380" width="260" height="42" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="960" y="407" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">persist session memory</text>
+
+  <!-- bundled hook names -->
+  <text x="600" y="452" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#8b949e" text-anchor="middle">bundled: <tspan fill="#e6edf3">boot-md · bootstrap-extra-files · command-logger · session-memory</tspan></text>
+
+  <!-- bottom notes -->
+  <text x="140" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e">four bundled hooks, <tspan fill="#e6edf3">ready to enable</tspan></text>
+  <text x="1060" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e" text-anchor="end">custom hooks: two files, one folder</text>
+</svg>

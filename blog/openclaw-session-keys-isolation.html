@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>One String, Four Walls: How a Session Key Keeps an Agent's Conversations Apart | Awesome Intelligence Blog</title>
+    <meta name="description" content="In OpenClaw, every conversation is fenced off by a single string — the session key, in the form agent:&lt;agentId&gt;:&lt;channel&gt;:&lt;peer&gt;. How that one value carries context, configuration, state, routing, and locking, and why the design chooses isolation over continuity.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://awesomeintelligence.top/blog/openclaw-session-keys-isolation.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="One String, Four Walls: How a Session Key Keeps an Agent's Conversations Apart">
+    <meta property="og:description" content="OpenClaw isolates every conversation behind one human-readable string. Parse the key and you know the agent, the channel, and the peer — and everything from context to concurrency hangs off it.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesomeintelligence.top/blog/openclaw-session-keys-isolation.html">
+    <meta property="og:image" content="https://awesomeintelligence.top/images/blog/openclaw-session-keys-isolation-01.svg">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-01">
+    <meta property="article:modified_time" content="2026-12-01">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="OpenClaw">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="One String, Four Walls: How a Session Key Keeps an Agent's Conversations Apart">
+    <meta name="twitter:description" content="OpenClaw isolates every conversation behind one human-readable string. Parse the key and you know the agent, the channel, and the peer — and everything from context to concurrency hangs off it.">
+    <meta name="twitter:image" content="https://awesomeintelligence.top/images/blog/openclaw-session-keys-isolation-01.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "One String, Four Walls: How a Session Key Keeps an Agent's Conversations Apart",
+        "description": "In OpenClaw, every conversation is fenced off by a single string — the session key, in the form agent:<agentId>:<channel>:<peer>. How that one value carries context, configuration, state, routing, and locking, and why the design chooses isolation over continuity.",
+        "image": "https://awesomeintelligence.top/images/blog/openclaw-session-keys-isolation-01.svg",
+        "datePublished": "2026-12-01",
+        "dateModified": "2026-12-01",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://awesomeintelligence.top/blog/openclaw-session-keys-isolation.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">One String, Four Walls: How a Session Key Keeps an Agent's Conversations Apart</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-12-01">Dec 1, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">AI Agents</span>
+                        <span class="tag">OpenClaw</span>
+                    </div>
+
+                    <!-- Hero image -->
+                    <img class="post-hero-img" src="../images/blog/openclaw-session-keys-isolation-01.svg" alt="Routing diagram: messages from WhatsApp, Telegram, and Discord flow into a central gateway, which routes each one by its session key into a separate isolated session, each labeled with its own key in the form agent, agent ID, channel, and peer">
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <p>Run a personal AI agent for more than a week and the interesting architecture question stops being <em>which model?</em> and becomes <em>whose conversation is this?</em> Your assistant lives in WhatsApp, Telegram, Feishu, and Discord at the same time. Colleagues talk to it in a group chat while you talk to it in a private one. A second agent — a code reviewer, say — shares the same gateway. Every one of those threads must never bleed into another, and in OpenClaw the mechanism that decides is not a database schema or a permissions framework. It is a single string: the session key.</p>
+                        <p>It looks like a log line and behaves like a border. This piece takes the key apart — how it is built, what hangs off it, and why, every time continuity and isolation come into conflict, this design lets isolation win.</p>
+
+                        <h2>Anatomy of a key</h2>
+                        <p>The scheme the gateway uses is a colon-separated tuple:</p>
+                        <pre><code>agent:&lt;agentId&gt;:&lt;channel&gt;:&lt;peer&gt;</code></pre>
+                        <p>Read left to right, it answers three questions. The fixed <code>agent</code> prefix marks this as an agent session. The agent ID says <em>which</em> agent owns the conversation. The channel and the peer identifier say <em>where</em> it is happening and <em>with whom</em> — a phone number on WhatsApp, a numeric user ID on Telegram, an open ID on Feishu. Concretely (with placeholder IDs):</p>
+                        <pre><code>agent:main:whatsapp:+1-555-0100
+agent:main:telegram:123456789
+agent:main:feishu:ou_xxxxxxxxxxxx
+agent:main:discord:123456789</code></pre>
+                        <p>Two variations complete the picture. A group chat gets an extra segment — <code>agent:main:telegram:group:123456789</code> — so a group conversation and a direct message with the same person are different sessions by construction. And because the agent ID is part of the key, the same human talking to two different agents on the same channel produces two keys: <code>agent:main:whatsapp:+1-555-0100</code> and <code>agent:code-reviewer:whatsapp:+1-555-0100</code> are different conversations that happen to share a phone number.</p>
+                        <p>The crucial point is what the key is <em>not</em>. It is not a user ID. A user is a person; a key is the address of one conversation — one agent, one channel, one peer. A single user accumulates many keys, and each key names exactly one thread. Almost everything else in the design follows from keeping that distinction sharp, and the format being human-readable is a quiet virtue: in a log file, you can see the boundary you are looking at.</p>
+
+                        <h2>Three walls on one string: context, config, state</h2>
+                        <p>Because everything in the gateway is indexed by the session key, three kinds of separation fall out of the same mechanism — no extra machinery, just the discipline of never looking anything up without the key.</p>
+                        <h3>Context</h3>
+                        <p>Each key owns an independent conversation history. What user A said never enters user B's prompt. The same user's history on WhatsApp does not leak into their Telegram thread, and what they told the main agent is invisible to the code reviewer. This is the security foundation of the whole system: a cross-conversation leak would require two keys to collide, and keys collide only if agent, channel, and peer all match — which is to say, only if it really is the same conversation.</p>
+                        <h3>Configuration</h3>
+                        <p>A session can carry its own configuration. Different sessions can run on different models, hold different tool permissions — one session may execute code while another is chat-only — and follow different system prompts tuned to the audience. The key is what decides which configuration a message is processed under, so "the assistant behaves differently in the team channel than in my DM" is not special-case code; it is just two keys resolving to two configs.</p>
+                        <h3>State</h3>
+                        <p>In-flight work is bound to the key as well: the task currently running, the operation waiting for the user to confirm it, the scratch data accumulated along the way. Two sessions can be mid-task at the same moment without stepping on each other's intermediate state, because there is no shared pile of state to step on — there are only per-key piles.</p>
+
+                        <h2>The key as traffic controller</h2>
+                        <p>The fourth job of the key is movement. When a message arrives, the gateway derives its session key, parses out the target agent, loads that session's context, and dispatches the message for processing; when the reply comes back, the same key routes it to the correct channel and the correct peer. The original design notes for this mechanism reach for a traffic-control metaphor, and it earns it: every vehicle arrives with its destination written on it, and the controller's job is dispatch, not detective work. There is no separate step of figuring out who a message belongs to — parsing the string <em>is</em> the routing table.</p>
+                        <p>There is a side benefit that only becomes obvious the first time something goes wrong: the key doubles as an audit trail. Because log lines, tool calls, and stored state all carry the same address, reconstructing what happened inside one conversation — and checking that nothing from another conversation touched it — reduces to filtering by a string. Isolation you can grep is isolation you can actually verify, which matters for a system whose entire promise is that the fences hold.</p>
+
+                        <h2>The fourth wall: the key as a lock</h2>
+                        <p>Isolation between sessions is only half of the correctness story. Within one session, order matters: if you fire off three messages in quick succession, they must be handled in sequence, each seeing the context the previous one left behind. So the key doubles as a lock key — messages for the same session are processed serially, while different sessions proceed in parallel. That one decision rules out a whole family of failures at once: no out-of-order handling, no two messages mutating the same context concurrently, no race between an operation and the confirmation that was supposed to precede it. The concurrency model of the gateway can be stated in one sentence: parallelism across keys, serialization within one.</p>
+
+                        <h2>Where the boundary bites</h2>
+                        <p>You can see a boundary most clearly where it costs something, and this one has three instructive edges.</p>
+                        <p><strong>Many users at once.</strong> Picture an assistant serving a hundred people across four channels simultaneously. Nothing special happens — that is the point. Each sender's messages land in their own key's lane, with their own context, config, and lock, and the gateway's work is pure dispatch. Concurrency is a property of the addressing scheme, not a feature bolted on later.</p>
+                        <p><strong>Switching channels mid-thought.</strong> Start a conversation on WhatsApp, pick up your phone an hour later and continue on Telegram — and the assistant greets you with a blank slate. The keys differ, so the sessions differ, and the context does not follow you. This is a deliberate trade-off, isolation over continuity: if you want a conversation to span channels, that bridging has to be built explicitly, on purpose, rather than happening by accident because two threads silently shared a memory.</p>
+                        <p><strong>Group versus DM.</strong> Mention the assistant in a Telegram group while also chatting with it privately, and the two threads cannot see each other — the group key carries its extra segment, the DM key does not. For software that reads your messages, this is the difference between a feature and an incident: what is said in the group stays structurally incapable of surfacing in your private thread, not merely politely discouraged from doing so.</p>
+
+                        <h2>Permissions hang off the key, too</h2>
+                        <p>Because the key names channel and peer, access control can be expressed in the same vocabulary. The gateway's configuration supports per-channel allowlists — an illustrative sketch:</p>
+                        <pre><code>identityLinks:
+  telegram:
+    allowFrom:
+      - "123456789"
+  discord:
+    allowFrom:
+      - "123456789"</code></pre>
+                        <p>Only allowlisted peers get a session at all. The gate sits at the same layer as the routing, expressed in the same identifiers — so the question "who is allowed to talk to this agent, from where?" is answered before any context is loaded, by the same string that would have addressed the conversation.</p>
+
+                        <h2>Sharp edges worth knowing</h2>
+                        <ul>
+                            <li><strong>Change your number, change your key.</strong> The peer segment <em>is</em> the phone number or account ID, so a new number means a new session — and the old conversation's history does not migrate automatically. Identity here is anchored to the channel's identifier, not to you.</li>
+                            <li><strong>A session key is not a user ID.</strong> Conflating the two is the classic multi-channel design bug: it either merges conversations that should be separate (a privacy failure) or fragments one that should be whole (a usability failure). The tuple format forces you to say which one you mean.</li>
+                            <li><strong>The scheme is customizable, but rarely should be.</strong> The gateway lets you adjust how keys are generated, yet the default already encodes the three dimensions that matter — agent, channel, peer. Customizing makes sense only when you know exactly which dimension you are redefining.</li>
+                            <li><strong>Sessions accumulate.</strong> Every new channel, peer, and group mints a new key and a new pile of context and state, so a long-lived gateway needs housekeeping — expiring and cleaning up stale sessions to reclaim memory and storage is part of operating one, not an afterthought.</li>
+                        </ul>
+
+                        <h2>The takeaway</h2>
+                        <p>The transferable lesson, for anyone building a multi-channel agent, is to choose your isolation boundary first — and make it a value the whole system can pass around. OpenClaw's choice is one human-readable string encoding agent, channel, and peer, and from that single decision, six things fall out: separate context, separate configuration, separate state, routing, per-session locking, and permission checks. None of them needs its own subsystem, because all of them are the same lookup.</p>
+                        <p>Notice, too, the value judgment baked into the string. When continuity and isolation conflict — the channel switch, the group chat — isolation wins by default, and continuity must be opted into deliberately. For software that reads your private messages and runs your commands, that is the right default. And it does not live in a policy document. It lives in the key.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="openclaw-gateway-design-philosophy.html">
+                            <small>← Previous</small>
+                            A Monolith on Purpose: Inside OpenClaw's Gateway-Centered Design
+                        </a>
+                        <a class="next" href="openclaw-context-management.html">
+                            <small>Next →</small>
+                            Context Is a Budget, Not a Transcript: OpenClaw's Layered Memory Design
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>

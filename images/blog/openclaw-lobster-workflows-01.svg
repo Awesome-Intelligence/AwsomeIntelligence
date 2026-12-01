@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">lobster workflows — the plan is a graph</text>
+
+  <text x="600" y="182" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#8b949e" text-anchor="middle">declare the steps · the engine enforces order, retries, joins</text>
+
+  <!-- retry annotation over ANALYZE -->
+  <path d="M 520 218 A 34 34 0 1 1 586 218" fill="none" stroke="#d29922" stroke-width="2.5"/>
+  <polygon points="592,224 578,222 584,208" fill="#d29922"/>
+  <text x="553" y="176" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#d29922" text-anchor="middle">retry · backoff</text>
+
+  <!-- edges: FETCH -> ANALYZE / TEST -->
+  <line x1="322" y1="300" x2="472" y2="262" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="480,260 464,256 470,270" fill="#58a6ff"/>
+  <line x1="322" y1="330" x2="472" y2="368" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="480,370 470,360 464,374" fill="#58a6ff"/>
+
+  <!-- edges: ANALYZE / TEST -> REPORT -->
+  <line x1="662" y1="262" x2="812" y2="300" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="820,302 804,306 810,292" fill="#58a6ff"/>
+  <line x1="662" y1="368" x2="812" y2="330" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="820,328 810,340 804,326" fill="#58a6ff"/>
+
+  <!-- node: FETCH -->
+  <rect x="150" y="283" width="172" height="64" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="236" y="311" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#e6edf3" text-anchor="middle">FETCH</text>
+  <text x="236" y="335" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b949e" text-anchor="middle">step · tool</text>
+
+  <!-- node: ANALYZE -->
+  <rect x="480" y="228" width="182" height="64" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="571" y="256" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#e6edf3" text-anchor="middle">ANALYZE</text>
+  <text x="571" y="280" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b949e" text-anchor="middle">step · agent</text>
+
+  <!-- node: TEST -->
+  <rect x="480" y="338" width="182" height="64" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="571" y="366" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#e6edf3" text-anchor="middle">TEST</text>
+  <text x="571" y="390" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b949e" text-anchor="middle">step · tool</text>
+
+  <!-- parallel label -->
+  <text x="571" y="322" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b949e" text-anchor="middle">parallel</text>
+
+  <!-- node: REPORT -->
+  <rect x="820" y="283" width="172" height="64" rx="10" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+  <text x="906" y="311" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#e6edf3" text-anchor="middle">REPORT</text>
+  <text x="906" y="335" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b949e" text-anchor="middle">join: all</text>
+
+  <!-- dependency labels -->
+  <text x="392" y="262" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b949e" text-anchor="middle">dependsOn</text>
+  <text x="742" y="262" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b949e" text-anchor="middle">dependsOn</text>
+
+  <!-- state bar -->
+  <rect x="150" y="440" width="842" height="44" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="571" y="469" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#8b949e" text-anchor="middle">state store: <tspan fill="#e6edf3">every step's output recorded — a failed run can resume, not restart</tspan></text>
+
+  <!-- bottom notes -->
+  <text x="140" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e">order is <tspan fill="#e6edf3">data, not intention</tspan></text>
+  <text x="1060" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e" text-anchor="end">failure is a policy</text>
+</svg>

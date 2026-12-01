@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>Context Is a Budget, Not a Transcript: OpenClaw's Layered Memory Design | Awesome Intelligence Blog</title>
+    <meta name="description" content="Long agent sessions fail quietly: the transcript grows until instructions drown, costs climb, and old mistakes keep steering new answers. A look at the layered context model — system, session, task — plus compaction under a protection list and session persistence, using OpenClaw's runtime design as the worked example.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://awesomeintelligence.top/blog/openclaw-context-management.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Context Is a Budget, Not a Transcript: OpenClaw's Layered Memory Design">
+    <meta property="og:description" content="OpenClaw's context design treats memory as a managed budget: three layers with different lifetimes, compaction that protects the system prompt and extracted key facts, and sessions that persist across restarts.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesomeintelligence.top/blog/openclaw-context-management.html">
+    <meta property="og:image" content="https://awesomeintelligence.top/images/blog/openclaw-context-management-01.svg">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-01">
+    <meta property="article:modified_time" content="2026-12-01">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="OpenClaw">
+    <meta property="article:tag" content="Context Management">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Context Is a Budget, Not a Transcript: OpenClaw's Layered Memory Design">
+    <meta name="twitter:description" content="OpenClaw's context design treats memory as a managed budget: three layers with different lifetimes, compaction that protects the system prompt and extracted key facts, and sessions that persist across restarts.">
+    <meta name="twitter:image" content="https://awesomeintelligence.top/images/blog/openclaw-context-management-01.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Context Is a Budget, Not a Transcript: OpenClaw's Layered Memory Design",
+        "description": "Long agent sessions fail quietly: the transcript grows until instructions drown, costs climb, and old mistakes keep steering new answers. A look at the layered context model — system, session, task — plus compaction under a protection list and session persistence, using OpenClaw's runtime design as the worked example.",
+        "image": "https://awesomeintelligence.top/images/blog/openclaw-context-management-01.svg",
+        "datePublished": "2026-12-01",
+        "dateModified": "2026-12-01",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://awesomeintelligence.top/blog/openclaw-context-management.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">Context Is a Budget, Not a Transcript: OpenClaw's Layered Memory Design</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-12-01">Dec 1, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">AI Agents</span>
+                        <span class="tag">OpenClaw</span>
+                        <span class="tag">Context Management</span>
+                    </div>
+
+                    <!-- Hero image -->
+                    <img class="post-hero-img" src="../images/blog/openclaw-context-management-01.svg" alt="Diagram of layered context management: on the left, three stacked layers — system (identity and rules, never compressed), session (conversation history, grows every turn), and task (current job state, disposable); an arrow labeled compaction with a keep-list leads to the right, where the context window holds the system prompt verbatim, extracted key facts, a summarized digest of old turns, and recent turns verbatim; a footer notes that sessions are saved, exported, imported, and switched">
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <p>Every long agent session eventually hits the same wall. In hour one, the assistant knows your project, your preferences, and the plan you agreed on. By hour four it is re-asking questions you already answered, quietly dropping an instruction you gave at the start, and responding a little more slowly with every turn. Nothing about the model changed. What changed is the context: the ever-growing pile of text that gets re-sent to the model with every message, until managing that pile — not model quality — becomes the real engineering problem.</p>
+                        <p>OpenClaw, the open-source personal-agent runtime, is a useful lens for that problem because it treats context as a managed resource rather than an infinite transcript. Its design, as laid out in the project's engineering discussions, rests on three ideas that transfer to almost any agent stack: split context into layers with different lifetimes, compact old material under an explicit protection list, and persist sessions so memory survives restarts. One honesty note before we start: the command names and configuration shapes below are illustrative of that design, simplified for explanation — check the current manual before copying any of them into a live setup.</p>
+
+                        <h2>What "context" actually contains</h2>
+                        <p>The first mistake is treating context as one thing. In a working agent, at least five kinds of information ride along in it: the <strong>system prompt</strong> that defines identity, rules, and capability boundaries; the <strong>conversation history</strong>; <strong>facts and preferences</strong> about the user; <strong>environment state</strong> such as the time, the device, and the files currently in play; and <strong>task state</strong> — the goal, progress, and intermediate results of the job underway.</p>
+                        <p>A naive runtime concatenates all of it into a single transcript and appends forever. That fails because the five kinds do not matter equally. Losing a hard rule from the system prompt is catastrophic. Losing a pleasantry from hour two costs nothing. Letting scratch output from a finished task crowd out a live instruction is pure waste. Any serious context design starts by refusing to treat these as equals — which is exactly what a layered model does.</p>
+
+                        <h2>Three layers, three lifetimes</h2>
+                        <p>The layered model groups context by how long it is supposed to live:</p>
+                        <ul>
+                            <li><strong>System layer.</strong> The agent's standing configuration: role, behavioral rules, capability boundaries. It is set deliberately, changes rarely, and must never be evicted by any automatic process. This is the agent's constitution.</li>
+                            <li><strong>Session layer.</strong> The live conversation history. This is the most dynamic part of the context — it grows with every turn, carries the current thread of work, and is precisely the layer that needs active management.</li>
+                            <li><strong>Task layer.</strong> State bound to the job in progress: its goal, its intermediate results, its working notes. Valuable while the job runs; disposable the moment it finishes.</li>
+                        </ul>
+                        <p>The payoff is policy separation. Because the lifetimes differ, each layer gets the management it actually needs: you never compress what must be permanent, you never bother persisting what was only scratch, and you can throw away a finished task's working state without touching the conversation it happened in. Layering turns "memory" from a single vague knob into three smaller, answerable questions: what is permanent, what is current, and what is done?</p>
+                        <p>Watch it work on an ordinary morning. The system layer holds the standing instructions: tone, tools the agent may use, actions that always need approval. The session layer holds today's conversation so far — the questions you asked over coffee and the answers you corrected. The task layer holds the state of the briefing the agent is assembling: which sources it has checked, which items it has drafted, which it is still waiting on. When the briefing ships, the task layer is discarded wholesale — the half-checked sources and dead ends go with it — while the system layer never blinked and the session layer keeps the part you actually lived through. Three kinds of information, three different fates, and none of them had to be negotiated item by item.</p>
+
+                        <h2>Why the transcript can't just grow</h2>
+                        <p>Suppose you skip all of this and simply keep everything. Four walls close in. First, the obvious one: the model's context window is finite, and an unmanaged transcript eventually does not fit at all. Second, economics: language-model APIs are stateless, so the entire context is re-sent — and re-processed — on every turn. Cost and latency grow with your history even when the new question is a single sentence. Third, attention: a critical instruction stated early competes with everything appended after it, and models are measurably worse at using information buried in the middle of very long inputs. Fourth, error persistence: a wrong assumption made in turn three stays in the transcript and keeps quietly steering turn thirty.</p>
+                        <p>Bigger windows postpone the first wall; they do nothing about the other three. In an earlier post, we looked at how Hermes attacks the same problem from inside the reasoning loop — compressing the middle of the transcript while protecting its ends. OpenClaw's framing is the operational complement: the session as a runtime object with layers, a budget, and a lifecycle. Both start from the same admission — raw history cannot grow forever, so forgetting has to be designed, not improvised.</p>
+
+                        <h2>Compaction with a protection list</h2>
+                        <p>When the session layer presses against the budget, the runtime's answer is compaction: summarize the older turns into a compact digest, keep the digest, and drop the verbatim text. Done naively, this is dangerous. A summarizer cannot know that the throwaway-looking sentence in turn twelve was the constraint everything else depends on — summarize it away and the agent will confidently violate it an hour later.</p>
+                        <p>So compaction needs an explicit keep-list, applied in priority order before anything is summarized:</p>
+                        <ul>
+                            <li><strong>The system prompt is never compacted.</strong> Rules and boundaries stay verbatim, always. If the constitution can be summarized, it can be lost.</li>
+                            <li><strong>Recent turns stay verbatim.</strong> The live thread — the latest questions, corrections, and decisions — is where pronouns, references, and tone resolve. It is the worst possible place to save tokens.</li>
+                            <li><strong>Key facts are extracted before anything is dropped.</strong> Names, preferences, decisions, deadlines: these get pulled out of the raw history and written into durable memory first, so the facts survive even when the sentences that carried them are compressed into a digest.</li>
+                        </ul>
+                        <p>Everything outside the keep-list is fair game for the digest. In configuration terms, the design looks roughly like this — again, the shape is the point, not the literal keys:</p>
+                        <pre><code>{
+  "session": {
+    "compression": { "enabled": true, "strategy": "summarize-oldest" },
+    "preserve":    { "systemPrompt": true, "recentTurns": true, "keyFacts": true }
+  }
+}</code></pre>
+                        <p>Compaction can run automatically when budget pressure builds, or be triggered deliberately — before a long task, say, when you would rather pay the summarization cost on your schedule than have it fire mid-thought. Either way, the discipline is the same: the keep-list is decided in advance, in calm conditions, by someone who knows what matters. The worst version of compaction is the one an overloaded runtime improvises at the cliff edge.</p>
+                        <p>Digest quality matters as much as the keep-list. A bad digest reads like a table of contents — "we discussed the deployment, then some emails" — and is nearly useless, because everything that made those turns worth keeping was the detail. A good digest preserves decisions and their reasons, open threads that were never resolved, and pointers to anything stored outside the transcript: which file holds the full plan, which memory entry holds the extracted facts. Summarize the reasoning, not just the topics, and the agent on the far side of compaction can actually continue the work instead of politely restarting it.</p>
+
+                        <h2>Persistence: memory that survives the process</h2>
+                        <p>A personal agent is a long-lived service, not a chat window. It restarts for updates, the machine reboots, you move to a different laptop. If session state lives only in a process's memory, every restart is amnesia — and users experience an assistant that mysteriously "forgets everything overnight" even though its context design is sound.</p>
+                        <p>The layered design therefore treats sessions as saved objects: written to local storage as they go, resumable after a restart, exportable to a file and importable on another machine, and plural — several named sessions you can list and switch between, rather than one eternal thread that accumulates a month of unrelated topics. Operationally, that surfaces as a small family of session commands, in shapes like these:</p>
+                        <pre><code># illustrative command shapes
+openclaw session status     # where the current session stands
+openclaw session usage      # how much of the budget is spent
+openclaw session compress   # compact now, on your schedule
+openclaw session export     # save a session to a file
+openclaw session import     # restore it elsewhere</code></pre>
+                        <p>Persistence also changes the hygiene equation. When sessions are cheap, durable objects, ending one stops feeling like a loss — and "start a fresh session for a new topic" becomes a viable habit instead of a sacrifice. Half of context management is the runtime's machinery; the other half is making the clean behavior the easy behavior.</p>
+
+                        <h2>Running it well: a short checklist</h2>
+                        <ul>
+                            <li><strong>Watch the budget, not the clock.</strong> Check session usage before long tasks, and compact deliberately while you are paying attention — not automatically, mid-task, at the worst moment.</li>
+                            <li><strong>Promote facts aggressively.</strong> Anything the agent must still know next week belongs in durable memory, not in the transcript's survival lottery. If it matters, extract it now.</li>
+                            <li><strong>One topic, one session.</strong> Start a fresh session for a new subject, and let finished task layers die. A month-old mega-thread is a liability wearing the costume of convenience.</li>
+                            <li><strong>Treat the system layer as code.</strong> Review changes to it the way you review configuration changes — it is the one part of context that no compaction setting will ever protect you from getting wrong.</li>
+                            <li><strong>Audit after compaction.</strong> Once a big compaction has run, ask the agent to restate the key facts, decisions, and constraints it is working under. If it cannot, your keep-list — not the model — is what needs fixing.</li>
+                        </ul>
+
+                        <h2>The takeaway</h2>
+                        <p>Context management is editing, not storage. The layered model — a permanent system layer, a living session layer, a disposable task layer — plus compaction governed by a protection list, plus sessions that persist as first-class objects, amounts to a portable blueprint: decide in advance what may be forgotten, what must be extracted before it can be forgotten, and what may never be touched. Frameworks will keep renaming the pieces. The discipline stays the same, and the alternative is letting the window decide for you — it will, and it has no idea what mattered.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="openclaw-session-keys-isolation.html">
+                            <small>← Previous</small>
+                            One String, Four Walls: How a Session Key Keeps an Agent's Conversations Apart
+                        </a>
+                        <a class="next" href="openclaw-lobster-workflows.html">
+                            <small>Next →</small>
+                            Queue, Retry, Recover: What a Workflow Engine Adds to an AI Agent
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>

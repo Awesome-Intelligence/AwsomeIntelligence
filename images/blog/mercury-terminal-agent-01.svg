@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">mercury — the agent with no window</text>
+
+  <!-- terminal session -->
+  <rect x="140" y="160" width="920" height="250" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+
+  <!-- line 1: natural-language request -->
+  <text x="170" y="208" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#3fb950">$</text>
+  <text x="196" y="208" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#e6edf3">ask: &#8220;ten biggest files in this project, please&#8221;</text>
+
+  <!-- arrow: agent step -->
+  <line x1="185" y1="222" x2="185" y2="250" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="185,256 177,242 193,242" fill="#58a6ff"/>
+  <text x="212" y="244" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#8b949e">agent picks a model, drafts the command</text>
+
+  <!-- line 2: generated command -->
+  <rect x="170" y="266" width="720" height="46" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="192" y="296" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3">find . -type f -exec du -h {} + | sort -rh | head -n 10</text>
+
+  <!-- line 3: local execution note -->
+  <text x="170" y="352" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#3fb950">runs here — code and data never leave this machine</text>
+
+  <!-- line 4: fresh prompt -->
+  <text x="170" y="388" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#3fb950">$</text>
+  <rect x="196" y="372" width="11" height="20" fill="#8b949e"/>
+
+  <!-- principle chips -->
+  <rect x="140" y="440" width="280" height="46" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="280" y="470" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#e6edf3" text-anchor="middle">LOCAL-FIRST</text>
+  <rect x="460" y="440" width="280" height="46" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="600" y="470" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#e6edf3" text-anchor="middle">MULTI-MODEL</text>
+  <rect x="780" y="440" width="280" height="46" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="920" y="470" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#e6edf3" text-anchor="middle">TERMINAL-NATIVE</text>
+
+  <!-- bottom notes -->
+  <text x="140" y="525" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e">runs where the <tspan fill="#e6edf3">work already is</tspan></text>
+  <text x="1060" y="525" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="end">the shell is the interface</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">openclaw — the gateway is the control plane</text>
+
+  <!-- LEFT: channels -->
+  <text x="200" y="182" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" fill="#8b949e" text-anchor="middle">CHANNELS</text>
+
+  <rect x="110" y="202" width="180" height="38" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="200" y="227" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">WhatsApp</text>
+  <rect x="110" y="254" width="180" height="38" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="200" y="279" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">Telegram</text>
+  <rect x="110" y="306" width="180" height="38" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="200" y="331" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">Discord</text>
+  <rect x="110" y="358" width="180" height="38" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="200" y="383" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">Feishu</text>
+  <rect x="110" y="410" width="180" height="38" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="200" y="435" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">CLI</text>
+
+  <!-- arrows into gateway -->
+  <line x1="290" y1="221" x2="446" y2="300" stroke="#58a6ff" stroke-width="2.5"/>
+  <line x1="290" y1="273" x2="446" y2="315" stroke="#58a6ff" stroke-width="2.5"/>
+  <line x1="290" y1="325" x2="446" y2="325" stroke="#58a6ff" stroke-width="2.5"/>
+  <line x1="290" y1="377" x2="446" y2="335" stroke="#58a6ff" stroke-width="2.5"/>
+  <line x1="290" y1="429" x2="446" y2="350" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="452,325 438,317 438,333" fill="#58a6ff"/>
+
+  <!-- CENTER: gateway box -->
+  <rect x="450" y="262" width="260" height="126" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="580" y="308" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="26" fill="#e6edf3" text-anchor="middle">GATEWAY</text>
+  <text x="580" y="336" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#8b949e" text-anchor="middle">routing · state · policy</text>
+  <text x="580" y="362" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#8b949e" text-anchor="middle">one process</text>
+
+  <text x="580" y="440" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#8b949e" text-anchor="middle">sessions · schedules · approvals</text>
+
+  <!-- arrows gateway -> right boxes -->
+  <line x1="710" y1="290" x2="786" y2="262" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="792,260 778,254 780,268" fill="#58a6ff"/>
+  <line x1="710" y1="360" x2="786" y2="388" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="792,390 780,382 778,396" fill="#58a6ff"/>
+
+  <!-- RIGHT TOP: agents -->
+  <rect x="790" y="216" width="270" height="84" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <text x="925" y="252" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#e6edf3" text-anchor="middle">AGENTS</text>
+  <text x="925" y="278" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b949e" text-anchor="middle">agentic loop · tools · cron</text>
+
+  <!-- RIGHT BOTTOM: plugins -->
+  <rect x="790" y="350" width="270" height="84" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <text x="925" y="386" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#e6edf3" text-anchor="middle">PLUGINS</text>
+  <text x="925" y="412" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b949e" text-anchor="middle">capabilities · channels · models</text>
+
+  <!-- bottom notes -->
+  <text x="140" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e">a monolith, <tspan fill="#e6edf3">on purpose</tspan></text>
+  <text x="1060" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e" text-anchor="end">split only on evidence</text>
+</svg>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>Give Your Agent Reflexes: A Practical Guide to OpenClaw Hooks | Awesome Intelligence Blog</title>
+    <meta name="description" content="OpenClaw hooks let your agent react automatically when life happens — at gateway startup, at bootstrap, on every command, and when a session is compressed. The four bundled hooks, how to enable and manage them, what a custom hook is made of, and how to keep hooks fast and safe.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://awesomeintelligence.top/blog/openclaw-hooks-guide.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Give Your Agent Reflexes: A Practical Guide to OpenClaw Hooks">
+    <meta property="og:description" content="Hooks are OpenClaw's reflex system: your code, run automatically when an event fires. Meet the four bundled hooks, learn how to enable and write them, and keep them safe.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesomeintelligence.top/blog/openclaw-hooks-guide.html">
+    <meta property="og:image" content="https://awesomeintelligence.top/images/blog/openclaw-hooks-guide-01.svg">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-01">
+    <meta property="article:modified_time" content="2026-12-01">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="OpenClaw">
+    <meta property="article:tag" content="Developer Tools">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Give Your Agent Reflexes: A Practical Guide to OpenClaw Hooks">
+    <meta name="twitter:description" content="Hooks are OpenClaw's reflex system: your code, run automatically when an event fires. Meet the four bundled hooks, learn how to enable and write them, and keep them safe.">
+    <meta name="twitter:image" content="https://awesomeintelligence.top/images/blog/openclaw-hooks-guide-01.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Give Your Agent Reflexes: A Practical Guide to OpenClaw Hooks",
+        "description": "OpenClaw hooks let your agent react automatically when life happens — at gateway startup, at bootstrap, on every command, and when a session is compressed. The four bundled hooks, how to enable and manage them, what a custom hook is made of, and how to keep hooks fast and safe.",
+        "image": "https://awesomeintelligence.top/images/blog/openclaw-hooks-guide-01.svg",
+        "datePublished": "2026-12-01",
+        "dateModified": "2026-12-01",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://awesomeintelligence.top/blog/openclaw-hooks-guide.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">Give Your Agent Reflexes: A Practical Guide to OpenClaw Hooks</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-12-01">Dec 1, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">AI Agents</span>
+                        <span class="tag">OpenClaw</span>
+                        <span class="tag">Developer Tools</span>
+                    </div>
+
+                    <!-- Hero image -->
+                    <img class="post-hero-img" src="../images/blog/openclaw-hooks-guide-01.svg" alt="Diagram of OpenClaw hooks: four lifecycle events — gateway:startup, agent:bootstrap, command, and session:compress — flow into a central hook defined by HOOK.md and handler.js, which produces actions such as running a boot checklist, injecting extra files, appending a JSONL audit log, and persisting session memory">
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <p>Everyone who runs an agent for more than a week keeps the same list of small, recurring wishes. Load my standing instructions when the agent boots, not after I remember to paste them. Keep a record of every command it runs, so I can audit it later. When a long session gets compressed to make room, don't let the important facts evaporate along with the transcript. None of these wishes needs a smarter model. They need the agent to <em>react</em> — automatically, at exactly the right moment. In OpenClaw, that mechanism is called a <strong>hook</strong>.</p>
+                        <p>A hook is a small piece of your code that OpenClaw runs when a specific event fires: the gateway starts, an agent bootstraps, a command executes, a session is compressed. If you set up OpenClaw through its onboarding flow, you have already been asked about them — "Enable hooks?" is one of the setup questions, with a short list of built-in options. This guide explains what that question was really asking: the four hooks that ship in the box, how to turn them on and check on them, what a custom hook is made of, and the practices that keep hooks helpful instead of hazardous.</p>
+
+                        <h2>What a hook is — and what it is not</h2>
+                        <p>The cleanest way to think about a hook is as a reflex. A reflex does not deliberate; it fires because something happened. Hooks work the same way, in four beats. At startup, OpenClaw <strong>registers</strong> every hook it finds, reading each one's metadata to learn which events it cares about. When one of those events occurs, the matching hooks are <strong>triggered</strong>. Each hook's handler then <strong>executes</strong> with the event and its context. Finally, the handler <strong>returns</strong> a result, and normal processing continues. Register, trigger, execute, return — that loop is the entire model.</p>
+                        <p>The contrast with tools and skills is what makes hooks worth having. A tool is something the agent <em>decides</em> to call, which means it can also decide not to — or forget, or get talked out of it. A hook is something the <em>system</em> calls, whether the model thinks of it or not. That is why hooks are the right home for guarantees rather than requests: logging that must always happen, context that must always be loaded, memory that must always be saved before it can be summarized away. Anything you would phrase as "every time X, make sure Y" is a hook-shaped requirement.</p>
+
+                        <h2>The four hooks that ship in the box</h2>
+                        <p>OpenClaw bundles four hooks that cover the highest-value moments in an agent's life. Each is defined by a <code>HOOK.md</code> file declaring the events it subscribes to, and each can be enabled independently. Together they form a tour of the lifecycle: startup, bootstrap, activity, and compression.</p>
+
+                        <h3>boot-md — runs your boot checklist at gateway startup</h3>
+                        <p><strong>Event:</strong> <code>gateway:startup</code>. When the gateway starts, boot-md runs a <code>BOOT.md</code> file — a startup checklist written in Markdown: environment checks, initialization steps, whatever ritual your setup needs before it is ready to work. The appeal is that the ritual is a document, not folklore. It lives in a file you can read, edit, and version, and it runs every single start, including the ones at 3 a.m. after a crash. Enable it when your agent's startup has grown beyond "just start" — when there are things that must be verified or prepared first, every time.</p>
+
+                        <h3>bootstrap-extra-files — injects context files at bootstrap</h3>
+                        <p><strong>Event:</strong> <code>agent:bootstrap</code>. As an agent bootstraps, this hook injects additional files into its starting context, selected by glob or path patterns rather than by hand. It is the systematic answer to context that lives in several places at once: project notes, house rules, per-environment instructions. Because the selection is pattern-based, different environments can pull in different file sets without anyone editing a master document. Enable it when you catch yourself manually attaching the same files to every new session.</p>
+
+                        <h3>command-logger — an audit trail for every command</h3>
+                        <p><strong>Event:</strong> <code>command</code>. Every command event is appended to a central audit file in JSONL format — one JSON object per line, with the timestamp, the command, its status, and how long it took:</p>
+                        <pre><code>{"timestamp":"2026-04-20T14:05:22Z","command":"new","status":"success","duration":123}
+{"timestamp":"2026-04-20T14:05:23Z","command":"agent --help","status":"success","duration":45}</code></pre>
+                        <p>This is the hook to enable <em>before</em> you need it, because logs cannot be written retroactively. An agent that runs unattended, holds real credentials, or executes shell commands on your behalf will eventually do something you want to reconstruct: what ran, when, and whether it succeeded. A boring append-only log is what turns "the agent did something weird last night" from an argument into a lookup. It is also, quietly, the raw material for understanding your own usage patterns later.</p>
+
+                        <h3>session-memory — decides what survives compression</h3>
+                        <p><strong>Event:</strong> <code>session:compress</code>. Long sessions eventually exceed what fits in context, and compression is how the system makes room: older material is summarized, and detail is deliberately lost. session-memory fires at exactly that moment and injects persistent memory into the process, so the facts that matter — decisions made, preferences stated, identifiers mentioned — are carried across instead of being summarized away. Compression is lossy by design; this hook is where you get a say in what must not be lost. Enable it for any long-running session whose continuity you actually depend on.</p>
+
+                        <h2>Switching hooks on, off, and checking on them</h2>
+                        <p>There are three ways to manage hooks, suited to three moments. The first is <strong>onboarding</strong>: during <code>openclaw onboard</code>, setup detects your configuration and asks whether to enable hooks, presenting the bundled list so you can pick per hook. It is the lowest-effort path and the right one for a first install.</p>
+                        <p>The second is the <strong>command line</strong>, which is where day-to-day management lives:</p>
+                        <pre><code>openclaw hooks list                    # what exists, and whether it is enabled
+openclaw hooks enable session-memory    # turn one on
+openclaw hooks check                    # validate the setup
+openclaw hooks info session-memory      # a hook's metadata and events</code></pre>
+                        <p>Treat <code>hooks list</code> as the source of truth. When a hook does not fire, the cause is almost always mundane and visible there or in its sibling commands: it was never enabled, it was never discovered (wrong directory, or incomplete metadata in its <code>HOOK.md</code>), or it is failing at runtime — in which case its logs will say why.</p>
+                        <p>The third way is <strong>configuration</strong>: hooks can be declared in your config file as enabled and disabled lists, which makes your setup reproducible across machines and reviewable like any other code:</p>
+                        <pre><code>{
+  "hooks": {
+    "enabled": ["boot-md", "session-memory"],
+    "disabled": ["command-logger"]
+  }
+}</code></pre>
+
+                        <h2>Anatomy of a custom hook</h2>
+                        <p>When the bundled four don't cover your moment, you write your own — and the barrier is deliberately low. A hook is a folder under <code>~/.openclaw/hooks/</code> containing two files. The first, <code>HOOK.md</code>, is metadata plus documentation: YAML frontmatter declaring the hook's name, a description, and the events it subscribes to, followed by whatever notes a human reader needs.</p>
+                        <pre><code>---
+name: my-custom-hook
+description: Greets each new session with the day's standing notes
+events: [message, command]
+---
+
+# My Custom Hook
+
+Runs when a message or command event fires, and does one small,
+well-defined thing.</code></pre>
+                        <p>The second file, <code>handler.js</code>, is the logic. It exports the hook's identity and an async handler that receives the event and its context, does its work, and returns a result telling the system how to proceed:</p>
+                        <pre><code>module.exports = {
+  name: 'my-hook',
+  description: 'My first hook',
+  events: ['message'],
+  async handler(event, context) {
+    // React to the event here — briefly.
+    return {
+      action: 'continue',
+      data: { processed: true }
+    };
+  }
+};</code></pre>
+                        <p>Discovery is the part to internalize: at startup, OpenClaw scans the hooks directory, reads each folder's frontmatter, and registers the hook against its declared events. A hook with missing or malformed metadata is not a broken hook — it is an invisible one, which is why <code>hooks list</code> and <code>hooks info</code> are your first debugging tools. Start small: the classic first custom hook pairs with the bundled ones — for instance, letting session-memory handle persistence at compression time while a small hook of your own records a plain-language session summary somewhere you will actually read it. One event, one job, one file you can inspect.</p>
+
+                        <h2>Practices that keep hooks helpful — and safe</h2>
+                        <ul>
+                            <li><strong>Keep them fast.</strong> Hooks sit on the event path: a slow hook taxes every startup, every command, every compression it subscribes to. Do the small synchronous thing, defer anything heavy, and never block an event on a leisurely network call.</li>
+                            <li><strong>Fail soft.</strong> Wrap the work in error handling, log what went wrong, and let processing continue. A logging hook that throws should never be the reason the agent stops working; a reflex that can paralyze the body is worse than no reflex.</li>
+                            <li><strong>Treat event payloads as untrusted input.</strong> Events carry message and command content — and in group chats, that content can come from other people. Validate what your handler consumes, and never interpolate payload text into shell commands or evaluate it as code.</li>
+                            <li><strong>Audit third-party hooks like dependencies.</strong> A hook is code that runs automatically, with the agent's privileges, at moments you are not watching. Before enabling someone else's, read its <code>HOOK.md</code> and its handler the way you would review a dependency — because that is what it is.</li>
+                            <li><strong>Start with the bundled four.</strong> They cover the moments that matter most and teach you the registration model on real events. Write your own only when a genuine recurring moment has no hook yet.</li>
+                        </ul>
+
+                        <h2>The takeaway</h2>
+                        <p>Hooks are how an agent stops depending on being asked. If you do nothing else after reading this, enable two of the bundled hooks today: <strong>command-logger</strong>, because auditability is cheapest before the first incident, and <strong>session-memory</strong>, because continuity is what makes a long-running agent feel like one agent. Add boot-md once your startup ritual stabilizes into a checklist. And when you catch yourself performing the same manual step at the same moment for the third time — loading a file, saving a note, checking a status — recognize it for what it is: an event asking for a hook.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="openclaw-lobster-workflows.html">
+                            <small>← Previous</small>
+                            Queue, Retry, Recover: What a Workflow Engine Adds to an AI Agent
+                        </a>
+                        <a class="next" href="mercury-terminal-agent.html">
+                            <small>Next →</small>
+                            The Agent With No Window: Mercury and the Terminal-Native, Local-First Bet
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>

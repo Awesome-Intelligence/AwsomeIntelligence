@@ -16,6 +16,54 @@
     </url>
     <!-- Blog posts -->
     <url>
+        <loc>https://blog.awesomeintelligence.top/blog/openclaw-gateway-design-philosophy.html</loc>
+        <lastmod>2026-12-01</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/openclaw-session-keys-isolation.html</loc>
+        <lastmod>2026-12-01</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/openclaw-context-management.html</loc>
+        <lastmod>2026-12-01</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/openclaw-lobster-workflows.html</loc>
+        <lastmod>2026-12-01</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/openclaw-hooks-guide.html</loc>
+        <lastmod>2026-12-01</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/mercury-terminal-agent.html</loc>
+        <lastmod>2026-12-01</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/openclaw-ima-knowledge-workflow.html</loc>
+        <lastmod>2026-12-01</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/jiuwenclaw-intent-evolution.html</loc>
+        <lastmod>2026-12-01</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://blog.awesomeintelligence.top/blog/ai-agent-protocols-mcp-a2a-acp-anp.html</loc>
         <lastmod>2026-12-01</lastmod>
         <changefreq>monthly</changefreq>

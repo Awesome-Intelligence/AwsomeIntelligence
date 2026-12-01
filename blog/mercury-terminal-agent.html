@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>The Agent With No Window: Mercury and the Terminal-Native, Local-First Bet | Awesome Intelligence Blog</title>
+    <meta name="description" content="Mercury puts the AI agent where developers already work: inside the terminal. Local-first, multi-model, and deliberately minimal, it borrows OpenClaw's routing architecture and skips the IDE entirely. What that design gets right — and where the terminal runs out.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://awesomeintelligence.top/blog/mercury-terminal-agent.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="The Agent With No Window: Mercury and the Terminal-Native, Local-First Bet">
+    <meta property="og:description" content="No sidebar, no cloud round-trip, no second subscription: Mercury is an agent that lives in your terminal and runs on your machine. The case for terminal-native, local-first design — and its limits.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesomeintelligence.top/blog/mercury-terminal-agent.html">
+    <meta property="og:image" content="https://awesomeintelligence.top/images/blog/mercury-terminal-agent-01.svg">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-01">
+    <meta property="article:modified_time" content="2026-12-01">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="Developer Tools">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Agent With No Window: Mercury and the Terminal-Native, Local-First Bet">
+    <meta name="twitter:description" content="No sidebar, no cloud round-trip, no second subscription: Mercury is an agent that lives in your terminal and runs on your machine. The case for terminal-native, local-first design — and its limits.">
+    <meta name="twitter:image" content="https://awesomeintelligence.top/images/blog/mercury-terminal-agent-01.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "The Agent With No Window: Mercury and the Terminal-Native, Local-First Bet",
+        "description": "Mercury puts the AI agent where developers already work: inside the terminal. Local-first, multi-model, and deliberately minimal, it borrows OpenClaw's routing architecture and skips the IDE entirely. What that design gets right — and where the terminal runs out.",
+        "image": "https://awesomeintelligence.top/images/blog/mercury-terminal-agent-01.svg",
+        "datePublished": "2026-12-01",
+        "dateModified": "2026-12-01",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://awesomeintelligence.top/blog/mercury-terminal-agent.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">The Agent With No Window: Mercury and the Terminal-Native, Local-First Bet</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-12-01">Dec 1, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">AI Agents</span>
+                        <span class="tag">Developer Tools</span>
+                    </div>
+
+                    <!-- Hero image -->
+                    <img class="post-hero-img" src="../images/blog/mercury-terminal-agent-01.svg" alt="Diagram of a terminal session: a natural-language request is turned by an agent into a shell command that runs locally on the same machine, with three principles labeled below — local-first, multi-model, terminal-native">
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <p>Every AI coding tool of the last two years has raced to give the agent a bigger home: a sidebar in your editor, a window of its own, a cloud workspace with your repo mirrored inside. Mercury, a terminal agent that made the rounds this spring, bets on the opposite move. It has no window at all. It lives in the shell you already have open, runs entirely on your own machine, and — by its authors' account — fuses OpenClaw's multi-model architecture with a terminal-native way of working. "Best of both" is exactly the kind of claim that should make you suspicious. So: substance, or gimmick?</p>
+                        <p>After spending real time with it, the honest verdict is neither. Mercury is not a trick, and it is not a universal tool. It is a coherent bet about <em>placement</em> — that the agent belongs where the work already happens — and like every coherent bet, it wins some things outright and gives other things up on purpose. The interesting question is not whether it beats a full IDE. It is what a terminal-native, local-first design gets right, and where its ceiling is.</p>
+
+                        <h2>What Mercury actually is</h2>
+                        <p>Strip away the launch noise and the product is simple to describe. Mercury is an AI agent that resides in your terminal. You describe what you want in natural language; it drafts shell commands, runs them, reads your codebase, answers questions about it, and routes different tasks to different models from different providers. The agent process itself runs locally: your files, your shell history, and your credentials stay on your machine, and the only traffic that leaves it is the model API calls you configured.</p>
+                        <p>Under the hood, again by its authors' account, it builds on OpenClaw's core — the multi-model routing and tool-calling machinery — with the surrounding weight stripped away. There is no Electron shell, no sidebar UI, no plugin marketplace to browse. Setup is a short install and an interactive configuration for your API keys; switching the active model is a single command. The whole posture is: the terminal is the interface, the machine is the runtime, and everything else is optional.</p>
+                        <p>One consequence of that posture is easy to miss: there is no import step. An IDE agent typically wants your project opened, indexed, and mirrored into its own context before it becomes useful. A terminal agent starts where your shell already is — in this directory, in this repository, with this environment, next to the build you just ran and the log file you were just reading. The context it works with is the context you are standing in, and that alignment is a large part of why the interaction feels less like operating a separate product and more like the shell quietly grew a brain.</p>
+
+                        <h2>Four design decisions it gets right</h2>
+                        <h3>1. Terminal-native is a position, not a missing feature</h3>
+                        <p>The terminal is the one interface that already touches everything a developer does: files, git, builds, logs, servers, deployment scripts. An agent that lives there inherits all of it for free, including the shell's superpower — composability. A command the agent drafts can be piped, redirected, saved into a script, and repeated tomorrow without the agent at all. Compare that with a chat window, where the agent's output is a dead end you copy-paste from. Mercury's answers stay inside the medium where work is done, and that turns out to matter more than any single feature.</p>
+                        <h3>2. Local-first changes the privacy equation</h3>
+                        <p>For a lot of real code — unreleased products, client work under NDA, anything with credentials nearby — the first question about an AI tool is where the code goes. A local-first agent gives a short answer: nowhere. The code is read on your disk, commands execute on your disk, and history accumulates on your disk. That does not make the tool automatically safe (more on that below), but it removes the entire category of "my repository was uploaded to someone's cloud for indexing," which is the category that gets tools banned from serious projects.</p>
+                        <h3>3. Model routing as a dial you control</h3>
+                        <p>Because the runtime is model-agnostic, the model becomes a per-task choice instead of a subscription tier: a frontier model when you need hard code reasoning, a cheaper and faster one for routine questions and command drafting, switched mid-session without ceremony. You bring your own API keys and pay the providers directly, so the cost structure is transparent and there is no second subscription sitting between you and the models. For developers who already juggle several providers, that flexibility is the feature.</p>
+                        <h3>4. Minimalism as a maintenance strategy</h3>
+                        <p>The stripped-down design pays a quieter dividend: there is very little to break, load, or learn. Invoking the agent feels instant because there is no application to boot and no workspace to sync — it is simply there when the shell is. Behavior stays inspectable, configuration stays close to plain text, and when something goes wrong you are debugging a command-line tool with your normal command-line tools. Small tools age differently from platforms: fewer surfaces, fewer surprises, and a much better chance that the workflow you build around it this year still works next year.</p>
+
+                        <h2>What it feels like in daily use</h2>
+                        <p>The killer interaction is the one the product is named for: command generation. Ask for "the ten biggest files in this directory" in plain language and you get back the <code>find</code> and <code>sort</code> pipeline you were about to half-remember and look up — ready to run. In hands-on use, the generated commands were usually right as-is or one small edit away, and the time saved is not really in the typing; it is in not breaking flow to go search for syntax you use twice a month.</p>
+                        <p>The second mode is codebase conversation. Point the agent at a project and ask how it is structured, and it will read through the tree, map the modules, and offer refactor suggestions — the kind of orientation pass that normally costs you the first hour in an unfamiliar repository. The suggestions are starting points, not verdicts, but a starting point with the whole tree in context beats a blank editor. And because the agent is just a shell resident, all of this composes with the rest of your session: the same terminal where you ran the build is the one you ask about the failure.</p>
+
+                        <h2>Where the terminal runs out</h2>
+                        <p>The limits are the mirror image of the strengths, and they are structural rather than fixable bugs.</p>
+                        <ul>
+                            <li><strong>No visual surface.</strong> There is no inline completion while you type code, no visual debugger, no side-by-side diff view for reviewing a large change. If your bottleneck is authoring code inside an editor, an IDE agent meets you where that happens; a terminal agent waits outside the door.</li>
+                            <li><strong>A young ecosystem.</strong> The ready-made integrations and extensions are few compared with the big IDE platforms. When you hit a gap, the expected move is to script it yourself — fine for the target audience, a wall for everyone else.</li>
+                            <li><strong>It assumes terminal fluency.</strong> The tool is simple to install and unforgiving to use if you do not already think in shell. For a developer who lives in a GUI, the learning curve is not a hurdle before the product; it is the product's first impression.</li>
+                            <li><strong>Local is not the same as safe.</strong> An agent that can execute shell commands can execute destructive ones, on your real machine, with your real permissions. Local-first removes the cloud-upload question; it does not remove the need to read commands before they run and keep approval habits intact.</li>
+                            <li><strong>Uneven platform coverage.</strong> The experience has historically been strongest on macOS and Linux, with Windows support the weaker side — worth checking before you commit to it as a daily driver there.</li>
+                        </ul>
+
+                        <h2>Who should try it, who should skip it</h2>
+                        <ul>
+                            <li><strong>You already live in the terminal</strong> — most of your day is shell, git, and servers. This is the tool's home turf, and the fit is immediate.</li>
+                            <li><strong>Your code cannot leave the building</strong> — client work, unreleased products, regulated environments. Local-first is not a preference for you; it is a requirement, and this design treats it as one.</li>
+                            <li><strong>You are a multi-model tinkerer</strong> who wants one front end over several providers, with your own keys and your own routing choices.</li>
+                            <li><strong>You are new to development, or your workflow is visual</strong> — debugging in a GUI, reviewing changes as rendered diffs, learning with completions. Start with an IDE agent. A terminal agent will not meet you halfway, and that is by design.</li>
+                        </ul>
+
+                        <h2>The takeaway</h2>
+                        <p>The durable lesson from Mercury is not really about Mercury. It is that "AI coding assistant" quietly names two different jobs. IDE agents optimize for <em>authoring</em> — writing and editing code, in the editor, with the file open. Terminal agents optimize for <em>operating</em> — inspecting, transforming, automating, and running the machine the code lives on. Mercury's design shows what the operating side looks like when it is taken seriously: privacy by architecture rather than by policy, composability inherited from forty years of shell culture, and model freedom because the runtime refuses to marry a provider.</p>
+                        <p>So do not evaluate it as a cheaper IDE, and do not rip out the IDE you have. The practical move is to run a terminal agent alongside it for a week, on the shell-heavy work — log archaeology, batch file surgery, environment wrangling, the commands you always have to look up — and judge it by one metric: how often you stopped switching windows. If the answer is "constantly," the bet makes sense for you. The agent with no window turns out to have a place; it is just a specific one, and knowing the shape of that place is worth more than another feature checklist.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="openclaw-hooks-guide.html">
+                            <small>← Previous</small>
+                            Give Your Agent Reflexes: A Practical Guide to OpenClaw Hooks
+                        </a>
+                        <a class="next" href="openclaw-ima-knowledge-workflow.html">
+                            <small>Next →</small>
+                            Connection Beats Features: What Happens When an Agent Can Read Your Own Knowledge Base
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>

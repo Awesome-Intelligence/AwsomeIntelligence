@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">jiuwenclaw — two claims, made testable</text>
+
+  <!-- LEFT: intent understanding -->
+  <text x="345" y="180" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#58a6ff" text-anchor="middle">&#8220;UNDERSTANDS YOU&#8221;</text>
+  <text x="345" y="208" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#8b949e" text-anchor="middle">intent, mechanically</text>
+
+  <!-- input chips -->
+  <rect x="110" y="232" width="130" height="40" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="175" y="258" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">context</text>
+  <rect x="255" y="232" width="130" height="40" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="320" y="258" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">sub-goals</text>
+  <rect x="400" y="232" width="130" height="40" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="465" y="258" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#e6edf3" text-anchor="middle">clarify</text>
+
+  <!-- arrows into intent box -->
+  <line x1="175" y1="272" x2="272" y2="320" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="276,324 262,318 272,308" fill="#58a6ff"/>
+  <line x1="320" y1="272" x2="338" y2="318" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="340,324 331,311 347,312" fill="#58a6ff"/>
+  <line x1="465" y1="272" x2="404" y2="320" stroke="#58a6ff" stroke-width="2.5"/>
+  <polygon points="400,324 414,318 404,308" fill="#58a6ff"/>
+
+  <!-- intent box -->
+  <rect x="200" y="328" width="290" height="70" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="345" y="360" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#e6edf3" text-anchor="middle">INFERRED INTENT</text>
+  <text x="345" y="386" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8b949e" text-anchor="middle">what you meant, not what you said</text>
+
+  <text x="345" y="452" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#8b949e" text-anchor="middle">if it never asks, it is guessing</text>
+
+  <!-- divider -->
+  <line x1="600" y1="160" x2="600" y2="470" stroke="#30363d" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <text x="600" y="330" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">vs</text>
+
+  <!-- RIGHT: self-improvement loop -->
+  <text x="855" y="180" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#3fb950" text-anchor="middle">&#8220;IMPROVES ITSELF&#8221;</text>
+  <text x="855" y="208" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#8b949e" text-anchor="middle">learning, mechanically</text>
+
+  <!-- loop circle -->
+  <circle cx="855" cy="330" r="78" fill="none" stroke="#3fb950" stroke-width="2.5"/>
+  <polygon points="933,322 945,330 933,338" fill="#3fb950"/>
+  <polygon points="863,408 855,420 847,408" fill="#3fb950"/>
+  <polygon points="777,338 765,330 777,322" fill="#3fb950"/>
+  <polygon points="847,252 855,240 863,252" fill="#3fb950"/>
+
+  <!-- loop nodes -->
+  <rect x="790" y="222" width="130" height="40" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="855" y="248" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle">ACT</text>
+  <rect x="920" y="310" width="140" height="40" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="990" y="336" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle">OUTCOME</text>
+  <rect x="790" y="398" width="130" height="40" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="855" y="424" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle">LESSON</text>
+  <rect x="650" y="310" width="130" height="40" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="715" y="336" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle">MEMORY</text>
+
+  <text x="855" y="337" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b949e" text-anchor="middle">feedback</text>
+
+  <text x="855" y="478" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#8b949e" text-anchor="middle">no artifact, no learning</text>
+
+  <!-- bottom notes -->
+  <text x="140" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e">an OpenClaw fork <tspan fill="#e6edf3">&#183; two claims</tspan></text>
+  <text x="1060" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e" text-anchor="end">test the mechanism</text>
+</svg>
