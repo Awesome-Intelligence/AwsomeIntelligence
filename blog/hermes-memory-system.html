@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>How AI Agents Actually Remember: Layers, Compression, and Forgetting on Purpose | Awesome Intelligence Blog</title>
+    <meta name="description" content="An LLM forgets everything between sessions and drowns in noise within them. Hermes Agent's answer is a memory system: five layers, a tiny curated core, template-driven compression, pluggable stores, and a security scan on every write. The design lessons transfer to any agent.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://awesomeintelligence.top/blog/hermes-memory-system.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="How AI Agents Actually Remember: Layers, Compression, and Forgetting on Purpose">
+    <meta property="og:description" content="Five layers, a tiny curated core, and compression that summarizes instead of truncating — how Hermes Agent gives an LLM a past, and what to steal for your own agent.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesomeintelligence.top/blog/hermes-memory-system.html">
+    <meta property="og:image" content="https://awesomeintelligence.top/images/blog/hermes-memory-system-01.svg">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta property="article:modified_time" content="2026-11-30">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="Memory Systems">
+    <meta property="article:tag" content="Hermes Agent">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How AI Agents Actually Remember: Layers, Compression, and Forgetting on Purpose">
+    <meta name="twitter:description" content="Five layers, a tiny curated core, and compression that summarizes instead of truncating — how Hermes Agent gives an LLM a past, and what to steal for your own agent.">
+    <meta name="twitter:image" content="https://awesomeintelligence.top/images/blog/hermes-memory-system-01.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "How AI Agents Actually Remember: Layers, Compression, and Forgetting on Purpose",
+        "description": "An LLM forgets everything between sessions and drowns in noise within them. Hermes Agent's answer is a memory system: five layers, a tiny curated core, template-driven compression, pluggable stores, and a security scan on every write. The design lessons transfer to any agent.",
+        "image": "https://awesomeintelligence.top/images/blog/hermes-memory-system-01.svg",
+        "datePublished": "2026-11-30",
+        "dateModified": "2026-11-30",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://awesomeintelligence.top/blog/hermes-memory-system.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">How AI Agents Actually Remember: Layers, Compression, and Forgetting on Purpose</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-11-30">Nov 30, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">AI Agents</span>
+                        <span class="tag">Memory Systems</span>
+                        <span class="tag">Hermes Agent</span>
+                    </div>
+
+                    <!-- Hero image -->
+                    <img class="post-hero-img" src="../images/blog/hermes-memory-system-01.svg" alt="An agent memory stack: working memory in the context window, episodic session summaries, and a tiny curated MEMORY.md file">
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <p>Every agent demo remembers everything. Every real agent fails in one of two opposite ways. Run a long task and the context window fills up mid-thought, so the beginning of the conversation — including your instructions — falls off the back. Or you open a fresh session and the agent greets you like a stranger, because yesterday's hard-won decisions lived in a chat window that no longer exists.</p>
+                        <p>There is a third failure, quieter than both: the agent remembers plenty, but the wrong things surface at the wrong time, and stale facts quietly outvote current ones. Storage was never the hard part. Judgment about what to keep, where to keep it, and when to let it go — that is the hard part.</p>
+                        <p><a href="https://hermes-agent.nousresearch.com/">Hermes Agent</a> treats memory as a designed system rather than a log file: layers with different lifetimes, compression that summarizes instead of truncating, a curated core small enough to load every session, pluggable storage backends, and a security scan on every write. It is a good case study because every piece answers a failure you have probably already met. The mechanisms transfer even if you never run Hermes.</p>
+
+                        <h2>Memory is a stack of layers, not a bucket</h2>
+                        <p>Hermes borrows its shape — loosely — from cognitive science, and splits memory into five layers:</p>
+                        <ul>
+                            <li><strong>Sensory:</strong> the current input, gone in milliseconds.</li>
+                            <li><strong>Working:</strong> the context window itself — everything the model can see right now.</li>
+                            <li><strong>Episodic:</strong> what happened in past sessions — summaries, key events, decisions.</li>
+                            <li><strong>Semantic:</strong> durable facts about the world, the project, and you.</li>
+                            <li><strong>Procedural:</strong> how to do things — the Skills covered in the <a href="hermes-skill-system.html">previous article</a>.</li>
+                        </ul>
+                        <p>The point of the split is that each layer wants a different storage medium, a different lifetime, and a different retrieval path. Working memory is fast and tiny. Episodic memory is bulky and searched occasionally. Semantic memory is small, precious, and loaded constantly. Procedural memory changes rarely and must be exact.</p>
+                        <p>Once you see it this way, the design question changes. It is no longer "how much can we store?" — storage is cheap. It is "what belongs in which layer, and what has to happen for something to be promoted?" A passing remark in a chat should not become a permanent fact without earning it. Most of what flows through an agent should be allowed to evaporate; the system's job is to catch the small fraction that shouldn't.</p>
+
+                        <h2>The most important layer fits in 800 tokens</h2>
+                        <p>The surprise in Hermes' design is what sits at the center of it: not a vector database, but two plain Markdown files.</p>
+                        <p><code>MEMORY.md</code> holds the agent's own notes — environment facts ("this project uses Poetry"), tool lessons ("ruff is faster than flake8 here"), project conventions. <code>USER.md</code> holds a profile of you: communication style, preferences, working habits. Both files are loaded into every session, in full. And both are capped, hard: about 2,200 characters for the agent's notes and 1,375 for the profile — roughly 800 and 500 tokens.</p>
+                        <p>The cap is the feature. Because the budget is tiny, every candidate fact competes with what is already there. Writing something new means judging it against the old: is this more valuable than what it displaces? The file stays curated because it cannot afford not to be. And because it is small, it costs almost nothing to inject into every single session — no retrieval step, no ranking, no chance of a search miss. The most reliable memory is the one that is simply always there.</p>
+                        <p>Before you reach for a vector store, it is worth answering the question the cap forces: <em>if you could only keep 800 tokens about this user and this project, what would they say?</em> Whatever you answer is the core of your memory system. Everything else is archive.</p>
+
+                        <h2>When the window fills up, summarize — don't truncate</h2>
+                        <p>Working memory still needs managing, because long tasks overflow any window. Hermes' answer is a context compressor, and its order of operations is the lesson.</p>
+                        <p>First, the free move: prune stale tool outputs. In a working session, tool results are usually the bulkiest content and the fastest to go stale — a file listing from an hour ago rarely deserves its tokens. This step costs no model call at all.</p>
+                        <p>Then protect the two ends. The head of the conversation — the system prompt and the first exchanges — carries identity and instructions; losing it changes who the agent thinks it is. The tail carries the live thread of the task. Both are protected by token budget. What remains is the middle, and the middle gets summarized by a model — into a fixed structure:</p>
+                        <pre><code>## Active Task
+## Goal
+## Completed Actions
+## Key Decisions
+## Remaining Work</code></pre>
+                        <p>The template is doing quiet, important work. A free-form summary drifts: one run produces a narrative, the next produces a changelog, and neither reloads cleanly. A fixed structure makes the summary a <em>document the next session can boot from</em> — here is the task, here is what is done, here is what was decided and why, here is what remains. Compression fires when the window passes a usage threshold (around 80% in Hermes' configuration), not when it is already too late.</p>
+                        <p>Notice what just happened: the compression summary <em>is</em> episodic memory. The mechanism that keeps a long session alive and the mechanism that lets a new session resume yesterday's work are the same mechanism, seen from two sides. Design them together.</p>
+
+                        <h2>Retrieval is a policy, not a search box</h2>
+                        <p>Storing memory is half the system; the other half is deciding how it comes back. Hermes gives every memory provider one of three recall modes:</p>
+                        <ul>
+                            <li><strong>Context:</strong> relevant memories are injected automatically before the turn.</li>
+                            <li><strong>Tools:</strong> nothing is injected; the agent must explicitly search when it wants to recall.</li>
+                            <li><strong>Hybrid:</strong> both — and the default.</li>
+                        </ul>
+                        <p>Each mode is a trade-off, not a feature list. Auto-injection is reliable but spends tokens on every turn, relevant or not. Tool-only recall is free until the moment the agent fails to realize it should search — which is often exactly the moment the memory mattered. The hybrid resolves it the way the layers suggest: inject the small curated core always, and put the bulky archive behind tools.</p>
+                        <p>The archive, in Hermes, is the full session history, searchable by full text — the usual boolean, phrase, and prefix queries, run against a local index. It offers three access patterns worth stealing: <strong>discovery</strong> (search across all past sessions), <strong>scroll</strong> (read the messages around a hit, because a match without its context misleads), and <strong>browse</strong> (list recent sessions). One subtlety: compression and delegation spawn child sessions, so a single conversation can exist as a family tree of sessions. Search deduplicates along that lineage — otherwise one conversation comes back as five overlapping fragments, and the agent reads its own summary of a summary.</p>
+
+                        <h2>Storage is a plugin — pick your trade-off</h2>
+                        <p>Behind one provider interface, Hermes supports a spectrum of backends, and the spectrum itself is instructive:</p>
+                        <ul>
+                            <li><strong>Plain files</strong> (the built-in above): zero infrastructure, fully inspectable, deliberately tiny.</li>
+                            <li><strong>Automatic fact extraction</strong> (Mem0-style): a model reads each conversation and distills it into facts and entity relations. Nothing for the agent to manage — but you pay for extraction calls, and the quality of your memory becomes the quality of that extraction.</li>
+                            <li><strong>User modeling</strong> (Honcho-style): a persistent model of the user, plus a reasoning layer that periodically asks a model what this user probably wants, given everything known. Powerful, and expensive enough that it runs on a cadence rather than every turn.</li>
+                            <li><strong>Knowledge graph</strong> (Hindsight-style): entities resolved, relationships explicit, queries that traverse the graph instead of matching text.</li>
+                            <li><strong>Local algebraic vectors</strong> (Hermes' "Holographic" store): facts live in a local SQLite database, each encoded as a high-dimensional vector using Holographic Reduced Representations. The algebra gives you <em>bind</em> (associate two concepts), <em>unbind</em> (ask what was associated), and <em>bundle</em> (merge concepts into one searchable whole) — so a query like "the project" bound with "uses Poetry" retrieves the association itself. No embedding API, no external service; the vectors are even derived deterministically from a hash, so they are reproducible anywhere.</li>
+                        </ul>
+                        <p>One more detail from that local store deserves copying: facts carry a <strong>trust score</strong>. It starts at 0.5 and moves with feedback — up a little when a fact proves helpful, up more when the user edits and confirms it, down sharply when it contradicts a newer fact. Memory that can be <em>less believed</em> without being deleted degrades gracefully; memory that is binary — kept or gone — forces a hard decision every time two facts disagree.</p>
+                        <p>The meta-lesson is the ordering. Files first. Add extraction, modeling, or vectors only when a real, observed failure demands it — each step up the spectrum buys recall and pays for it in cost, opacity, and moving parts.</p>
+
+                        <h2>Memory is an attack surface</h2>
+                        <p>Everything written to memory will be re-injected into future contexts, where the model will treat it as trusted background. That makes a poisoned memory worse than a poisoned message: it is a prompt injection that persists, fires in every session, and was written by whoever managed to get text into your store — a web page the agent read, a file it summarized, another tool's output.</p>
+                        <p>Hermes scans memory writes the way a careful system scans any untrusted input. The pattern list reads like a threat model: classic injection phrases ("ignore previous instructions", "do not tell the user"), credential-exfiltration shapes (a <code>curl</code> carrying a token variable, an <code>Authorization: Bearer</code> header), SSH backdoor markers — plus two sneakier checks. Invisible Unicode characters (zero-width spaces, word joiners, stray BOMs) can hide text from a human reviewer while the model reads it fine, so they are flagged on sight. So are suspicious encoded blobs that decode into instructions nobody saw.</p>
+                        <p>The store also watches itself. Before writing, it re-reads its own file and compares against what it expects to serialize; if the file on disk has drifted — a human edited it, another process touched it — it does not silently overwrite. It backs the file up to a timestamped <code>.bak</code> copy and reconciles from there. A human's manual edit is treated as data, not as an error to be paved over.</p>
+                        <p>Even the display path gets the same paranoia: retrieved memory is wrapped in explicit context tags before injection, and a scrubber strips those tags from the streamed output users see — implemented as a state machine, because a tag can be split across two streamed chunks and a naive string replace would leak half of it. (Streaming has its own article, coming in this series.)</p>
+                        <p>The principle to steal: the moment your agent remembers, memory writes are untrusted input and memory reads are code-adjacent. Budget the same suspicion you would give a file upload endpoint.</p>
+
+                        <h2>Five rules to steal</h2>
+                        <ol>
+                            <li><strong>Layer by lifetime, not by format.</strong> Sensory, working, episodic, semantic, procedural — each gets storage and retrieval that fit how long it lives.</li>
+                            <li><strong>Give the always-loaded core a hard, tiny budget.</strong> A cap around a few hundred tokens forces curation, and curation is what makes memory trustworthy.</li>
+                            <li><strong>Compress with a template; never truncate silently.</strong> Prune tool output for free, protect head and tail, summarize the middle into a structure the next session can boot from.</li>
+                            <li><strong>Default to hybrid recall.</strong> Small core injected every turn; the archive behind search tools, with lineage deduplication.</li>
+                            <li><strong>Scan memory like user input.</strong> Injection patterns, invisible characters, and drift detection — because future sessions will obey whatever you store today.</li>
+                        </ol>
+                        <p>One caveat, in fairness: Hermes is a fast-moving project, so treat the file names, limits, and provider list here as a snapshot of the design rather than a permanent specification. The design is the durable part.</p>
+                        <p>Models forget by default; that is not a flaw to patch but a blank slate to design on. The agents that feel like they "know you" are not the ones with the biggest stores. They are the ones whose designers decided, deliberately, what deserves to be remembered — and built the discipline of forgetting everything else.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="hermes-skill-system.html">
+                            <small>← Previous</small>
+                            One Skill Is Easy. A Hundred Skills Is a System: Inside Hermes Agent's Skill Library
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>

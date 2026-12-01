@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>How to Build Your First AI Skill From Scratch — and Make Your Agent Actually Use It | Awesome Intelligence Blog</title>
+    <meta name="description" content="A Skill is just a folder — but writing one your agent triggers on its own, with stable output, is a craft. A hands-on guide: the anatomy, two build methods, the description rules, and the three traps that quietly ruin most Skills.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://awesomeintelligence.top/blog/build-your-first-ai-skill.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="How to Build Your First AI Skill From Scratch — and Make Your Agent Actually Use It">
+    <meta property="og:description" content="A hands-on guide to AI agent Skills: the folder anatomy, progressive disclosure, two ways to build one, and the traps that make most Skills useless.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesomeintelligence.top/blog/build-your-first-ai-skill.html">
+    <meta property="og:image" content="https://awesomeintelligence.top/images/blog/build-your-first-ai-skill-01.svg">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta property="article:modified_time" content="2026-11-30">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="AI Skills">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="Tutorial">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to Build Your First AI Skill From Scratch — and Make Your Agent Actually Use It">
+    <meta name="twitter:description" content="A hands-on guide to AI agent Skills: the folder anatomy, progressive disclosure, two ways to build one, and the traps that make most Skills useless.">
+    <meta name="twitter:image" content="https://awesomeintelligence.top/images/blog/build-your-first-ai-skill-01.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "How to Build Your First AI Skill From Scratch — and Make Your Agent Actually Use It",
+        "description": "A Skill is just a folder — but writing one your agent triggers on its own, with stable output, is a craft. A hands-on guide: the anatomy, two build methods, the description rules, and the three traps that quietly ruin most Skills.",
+        "image": "https://awesomeintelligence.top/images/blog/build-your-first-ai-skill-01.svg",
+        "datePublished": "2026-11-30",
+        "dateModified": "2026-11-30",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://awesomeintelligence.top/blog/build-your-first-ai-skill.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">How to Build Your First AI Skill From Scratch — and Make Your Agent Actually Use It</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-11-30">Nov 30, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">AI Skills</span>
+                        <span class="tag">AI Agents</span>
+                        <span class="tag">Tutorial</span>
+                    </div>
+
+                    <!-- Hero image -->
+                    <img class="post-hero-img" src="../images/blog/build-your-first-ai-skill-01.svg" alt="The anatomy of an AI agent Skill: a folder containing SKILL.md, a references folder, and a scripts folder">
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <p>If you work with an AI agent every day, you know the ritual. New chat, same instructions: the format you like, the steps to follow, the mistakes it should never make again. You paste, you correct, you re-explain — and tomorrow you do it all over again.</p>
+                        <p>A <strong>Skill</strong> ends the ritual. It is a small folder that packages your workflow — steps, standards, and hard-won judgment calls — so the agent loads it on its own whenever a matching task shows up. Writing one is easy. Writing one that triggers reliably, produces stable output, and is still maintainable three months later is the real craft.</p>
+
+                        <h2>A Skill is just a folder</h2>
+                        <p>A Skill is not a plugin or a fine-tuned model. It is a folder with a specific anatomy:</p>
+                        <pre><code>my-skill/
+├── SKILL.md          # metadata + instructions
+├── references/       # rules and knowledge, on demand
+└── scripts/          # code the agent runs directly</code></pre>
+                        <p>Three parts matter. <code>SKILL.md</code> is the heart: a short YAML frontmatter holding the Skill's <code>name</code> and <code>description</code>, followed by Markdown instructions — the method you are teaching the agent. <code>references/</code> holds material needed only sometimes: format specs, domain rules, examples. <code>scripts/</code> holds deterministic code the agent runs directly, so it never improvises the fragile parts.</p>
+                        <p>The clever part is how little of this the agent reads up front: <strong>progressive disclosure</strong>, in three layers:</p>
+                        <ol>
+                            <li>At startup, the agent sees only each Skill's name and description.</li>
+                            <li>When a conversation matches, the full <code>SKILL.md</code> is loaded.</li>
+                            <li>References and scripts are pulled in only when the task actually needs them.</li>
+                        </ol>
+                        <p>Unused material never touches the context window. That design explains why the description is the most important line you will write.</p>
+
+                        <h2>When is a task worth turning into a Skill?</h2>
+                        <p>Don't start with the technology; start with your own workflow. A task is a good Skill candidate when it shows at least one of three signals:</p>
+                        <ul>
+                            <li><strong>It repeats, with roughly the same steps.</strong> You keep typing the same prompt and rules into fresh conversations.</li>
+                            <li><strong>It runs on your private know-how.</strong> House style, reporting conventions, delivery standards — things the agent cannot know unless you explain them every time.</li>
+                            <li><strong>Getting it wrong is expensive.</strong> Client-facing deliverables, team handoffs, anything with a painful rework loop.</li>
+                        </ul>
+                        <p>One signal is enough to start.</p>
+
+                        <h2>Method 1: Reverse-engineer a conversation you already had</h2>
+                        <p>The best first Skill is one you have already built by accident. Picture this morning: you asked the agent to help draft a long-form article. It drifted off-angle and missed your point, so you spent an hour steering it — angle, structure, headline, tone — until it finally sounded like you.</p>
+                        <p><strong>Do not close that chat.</strong> That conversation is the most valuable context you own: a workflow that demonstrably works, with every correction baked in. Ask the agent to distill it:</p>
+                        <blockquote>Use the skill-creator skill to turn this conversation into a Skill, so that next time I start an article I don't have to re-negotiate the angle, structure, and tone from scratch.</blockquote>
+
+                        <h2>Method 2: Design it from a blank page</h2>
+                        <p>Sometimes there is no conversation to mine: the workflow exists only in your head. Then brief the agent like a sharp colleague — the goal, the process you imagine, the parts you expect to be hard — and tell it to ask clarifying questions <em>before</em> writing.</p>
+                        <p>Your real job in this mode is not typing; it is making your intent unmistakable. Flip the usual question around: instead of "what can the AI do for me?", ask "have I prepared the context, constraints, method, and goal clearly enough that the AI can actually deliver?" A Skill is a requirements document written for an agent — and its ceiling is set by how clearly you state the problem, the audience, the boundaries, and what "done" looks like.</p>
+
+                        <h2>Before you write a word: let the AI fail first</h2>
+                        <p>Anthropic has a name for this: <strong>evaluation-driven development</strong>. Before building the Skill, hand the agent the raw task with no methodology at all, and watch where it stumbles. The stumbles are your spec: they show which rules, files, or acceptance criteria the Skill genuinely needs — and stop you from padding it with instructions the model never required.</p>
+                        <p>The same logic governs iteration. When output disappoints, don't just say "try again." Ask what is missing: a tool? a rule? a file? a clearer bar for done? Patch the system; don't re-roll the dice.</p>
+
+                        <h2>Trap 1: Your agent never triggers the Skill</h2>
+                        <p>You build the Skill, open a fresh chat, describe a matching task — and the agent free-styles straight past it. This is the most common failure of all, and nine times out of ten the bug is the <strong>description</strong>. Under progressive disclosure, the description is the trigger: all the agent sees when deciding whether your Skill applies. Three rules:</p>
+                        <ol>
+                            <li><strong>Say what it does <em>and</em> when to use it</strong> — both.</li>
+                            <li><strong>Write in the third person</strong> ("Use when the user asks to…").</li>
+                            <li><strong>Use the words people actually say</strong>, not internal jargon. If users say "do my weekly report," those words belong in the description.</li>
+                        </ol>
+                        <p>Still not triggering? Check two failure modes. <em>Too technical:</em> your trigger words don't match how requests are phrased, so the agent needs an extra inference step to connect them. <em>Too broad:</em> a meeting-notes Skill that fires on any "summarize this" is over-triggering — state the scenario it is for, and the ones it is not.</p>
+
+                        <h2>Trap 2: It triggers, but the output wobbles</h2>
+                        <p>The instinct here is to write a tighter SOP. Resist it. An over-specified Skill assumes the model has no judgment — but modern reasoning models have plenty. What they lack is your intent. So write <strong>principles, not just steps</strong>: why the task is done this way, the mindset to bring, and the few non-negotiable rules.</p>
+                        <blockquote>An article is written for the reader. So judge material not by "what did I collect?" but by "does this give the reader a new insight, or solve a real problem for them?" Lead with the reader's sharpest pain point, the core judgment, the evidence, and advice they can act on.</blockquote>
+                        <p>That is not a procedure; it is a standard. With standards in place, the agent can filter duplicate material and drop a lively example that doesn't serve the argument — judgment calls no step list could enumerate.</p>
+                        <p>The exception proves the rule: tasks with objective right and wrong — a fixed JSON schema, form validation, file-naming checks — should be written strictly. If a task has explicit inputs, rules, and outputs, standardize it. If it doesn't, teach judgment.</p>
+
+                        <h2>Trap 3: The Skill grows until it hurts</h2>
+                        <p>Load enough tokens into a context window and the model's recall of what matters degrades — practitioners call it <em>context rot</em>. The official guidance is to split a Skill past roughly 500 lines; keeping <code>SKILL.md</code> under about 200 lines also keeps it readable for the human maintaining it. And since one task may load several Skills at once, bloat hides which Skill led the output astray.</p>
+
+                        <h2>The stability toolkit: references, scripts, and a second pair of eyes</h2>
+                        <p>Three mechanisms keep output stable without bloating the core file.</p>
+                        <p><strong>References are for detail on demand.</strong> If your output-format spec alone runs a hundred lines, move it into <code>references/</code> and point to it from <code>SKILL.md</code>: "For the final output, follow <code>references/output-format.md</code>."</p>
+                        <p><strong>Scripts are for anything deterministic</strong> — sorting, validation, API calls, data cleanup. Raw material for an article arrives littered with timestamps, filler words, and broken line breaks; let the model clean that by eye and it does it differently every time. A small script — strip timestamps, merge broken sentences, normalize punctuation, emit clean Markdown — shrinks the agent's job to "run the script, then work from its output." The code never enters the context window; only its result does.</p>
+                        <p><strong>For high-stakes work, add a checker.</strong> Give a subagent a clean context and a QA checklist, and let it review the main agent's output. Whoever did the work doesn't grade it — and the checker isn't anchored by how the draft was produced.</p>
+
+                        <h2>Found a Skill online? Don't rewrite it — adapt it</h2>
+                        <p>Often the fastest path is an existing Skill that is 80% right. A generic Skill answers "how is this kind of task done?"; you need "how is it done <em>here</em>?" The gap is five edits:</p>
+                        <ol>
+                            <li><strong>Description</strong> — rewrite it in the words you and your team actually use. It is a trigger, not an introduction.</li>
+                            <li><strong>Inputs</strong> — name your real sources (docs, meeting notes, chat logs, internal systems), so the agent stops asking where material lives.</li>
+                            <li><strong>Workflow</strong> — replace the generic flow with yours: read the source → identify the reader and the goal → restructure to the house template → flag unverified facts → draft.</li>
+                            <li><strong>Output format</strong> — pin the structure down: title, intro, use cases, body, references, open questions.</li>
+                            <li><strong>Stop conditions</strong> — the boundaries everyone forgets: never auto-publish, never auto-mention people, never delete the source, stop and ask when a fact is uncertain.</li>
+                        </ol>
+                        <p>A good Skill doesn't just tell the agent what to do. It tells it when to stop.</p>
+
+                        <h2>Maintain it, and the Skill compounds</h2>
+                        <p>A Skill's real value is compound interest: use it today, patch it tomorrow, and a month of small fixes turns it into a genuine asset. Neglect runs the other way — references pile up, a tight 200-line file swells to a thousand lines of duplicates, and the Skill becomes a source of instability instead of leverage. Two moments call for maintenance:</p>
+                        <ul>
+                            <li><strong>When a new model lands.</strong> Re-run your Skills and hunt for scaffolding written to compensate for the old model's weaknesses. If the new model handles it natively, delete the patch: cleaner context, fewer tokens, often better results.</li>
+                            <li><strong>After each real run.</strong> Ask the agent to debrief — what went wrong, why, and which lessons belong in the Skill. But review the proposed changes <em>before</em> anything is written: an agent editing freely stuffs notes into random corners until the structure collapses.</li>
+                        </ul>
+                        <p>The maintenance itself is three moves: delete redundancy (state each principle once), restructure until you can grasp the skeleton at a glance, and extract bulky examples into references.</p>
+
+                        <h2>The real point of a Skill</h2>
+                        <p>Models will keep getting stronger. What stays scarce is your understanding of the work — your judgment about what good looks like, where the traps are, and when to stop. A Skill turns that judgment into something an agent can call: expertise written down once, executed on demand, and shareable as files, so a team can inherit one expert's method instead of relearning it from zero.</p>
+                        <p>Start with the task you explained most recently. You already did the hard part — you just did it in a chat window that is about to scroll away.</p>
+                        <p><strong>Keep reading:</strong> one Skill is a craft project — but once you have a library of them, the problem changes from writing Skills to managing them: safety scans, name collisions, and discovery. That is the sequel: <a href="hermes-skill-system.html">One Skill Is Easy. A Hundred Skills Is a System</a>.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="craft-anything.html">
+                            <small>← Previous</small>
+                            42,849 Stars in 25 Days: Craft Anything Wants to Understand Any Software — Then Rebuild It
+                        </a>
+                        <a class="next" href="hermes-skill-system.html">
+                            <small>Next →</small>
+                            One Skill Is Easy. A Hundred Skills Is a System: Inside Hermes Agent's Skill Library
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>

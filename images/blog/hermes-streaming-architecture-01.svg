@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">streaming — one response, five screens</text>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="34">
+    <text x="140" y="225" fill="#e6edf3">├── <tspan fill="#58a6ff" font-weight="bold">agent</tspan><tspan fill="#8b949e" font-size="26"> — one callback per token, None means done</tspan></text>
+    <text x="140" y="305" fill="#e6edf3">├── <tspan fill="#d29922">queue</tspan><tspan fill="#8b949e" font-size="26"> — thread-safe bridge to every consumer</tspan></text>
+    <text x="140" y="385" fill="#e6edf3">└── <tspan fill="#3fb950">cli · web · telegram</tspan><tspan fill="#8b949e" font-size="26"> — every screen, its own pace</tspan></text>
+  </g>
+  <text x="140" y="490" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="26" fill="#8b949e">$ generate once — display everywhere</text>
+</svg>
