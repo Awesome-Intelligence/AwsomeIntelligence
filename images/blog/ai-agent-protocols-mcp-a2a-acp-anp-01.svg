@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">agent protocols — two lanes, one map</text>
+
+  <!-- ANP dashed boundary -->
+  <rect x="130" y="160" width="940" height="300" rx="14" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="7 7"/>
+  <text x="1045" y="185" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" fill="#8b949e" text-anchor="end">ANP · open web: DID identity + discovery</text>
+
+  <!-- Agent A -->
+  <rect x="215" y="215" width="230" height="86" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="330" y="252" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="26" fill="#e6edf3" text-anchor="middle">AGENT A</text>
+  <text x="330" y="282" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#8b949e" text-anchor="middle">your framework</text>
+
+  <!-- Agent B -->
+  <rect x="755" y="215" width="230" height="86" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="870" y="252" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="26" fill="#e6edf3" text-anchor="middle">AGENT B</text>
+  <text x="870" y="282" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#8b949e" text-anchor="middle">another vendor</text>
+
+  <!-- A2A horizontal arrow -->
+  <line x1="445" y1="258" x2="740" y2="258" stroke="#3fb950" stroke-width="3"/>
+  <polygon points="740,258 722,248 722,268" fill="#3fb950"/>
+  <polygon points="460,258 478,248 478,268" fill="#3fb950"/>
+  <text x="600" y="240" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#3fb950" text-anchor="middle">A2A</text>
+  <text x="600" y="292" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#8b949e" text-anchor="middle">delegate · tasks · agent cards</text>
+
+  <!-- MCP vertical arrows -->
+  <line x1="285" y1="301" x2="285" y2="375" stroke="#d29922" stroke-width="3"/>
+  <polygon points="285,378 275,360 295,360" fill="#d29922"/>
+  <line x1="375" y1="378" x2="375" y2="304" stroke="#d29922" stroke-width="3"/>
+  <polygon points="375,301 365,319 385,319" fill="#d29922"/>
+  <text x="330" y="352" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#d29922" text-anchor="middle">MCP</text>
+
+  <line x1="820" y1="301" x2="820" y2="375" stroke="#d29922" stroke-width="3"/>
+  <polygon points="820,378 810,360 830,360" fill="#d29922"/>
+  <line x1="920" y1="378" x2="920" y2="304" stroke="#d29922" stroke-width="3"/>
+  <polygon points="920,301 910,319 930,319" fill="#d29922"/>
+  <text x="870" y="352" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#d29922" text-anchor="middle">MCP</text>
+
+  <!-- Tools row -->
+  <rect x="215" y="382" width="230" height="56" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <text x="330" y="418" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#e6edf3" text-anchor="middle">TOOLS · DATA · APIs</text>
+  <rect x="755" y="382" width="230" height="56" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <text x="870" y="418" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#e6edf3" text-anchor="middle">TOOLS · DATA · APIs</text>
+
+  <!-- ACP note -->
+  <text x="140" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e">ACP (IBM) <tspan fill="#f85149">── merged into A2A, Aug 2025</tspan></text>
+  <text x="1060" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e" text-anchor="end">est. 2024–2025 · redrawn 2026</text>
+</svg>

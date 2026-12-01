@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>An Agent Is Not an API Call: Inside the Pi SDK's Three-Layer Runtime | Awesome Intelligence Blog</title>
+    <meta name="description" content="Hand-rolled agent loops rot the same way: model calls scattered, retries and sessions bolted on. Pi, the SDK under OpenClaw, answers with three decoupled layers.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://awesomeintelligence.top/blog/openclaw-pi-sdk-runtime.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="An Agent Is Not an API Call: Inside the Pi SDK's Three-Layer Runtime">
+    <meta property="og:description" content="Pi splits an agent runtime into an LLM abstraction, an event-driven agent loop, and a runtime integration layer. What each layer owns, and why the split holds up in production.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesomeintelligence.top/blog/openclaw-pi-sdk-runtime.html">
+    <meta property="og:image" content="https://awesomeintelligence.top/images/blog/openclaw-pi-sdk-runtime-01.svg">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-01">
+    <meta property="article:modified_time" content="2026-12-01">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="Agent Runtime">
+    <meta property="article:tag" content="OpenClaw">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="An Agent Is Not an API Call: Inside the Pi SDK's Three-Layer Runtime">
+    <meta name="twitter:description" content="Pi splits an agent runtime into an LLM abstraction, an event-driven agent loop, and a runtime integration layer. What each layer owns, and why the split holds up in production.">
+    <meta name="twitter:image" content="https://awesomeintelligence.top/images/blog/openclaw-pi-sdk-runtime-01.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "An Agent Is Not an API Call: Inside the Pi SDK's Three-Layer Runtime",
+        "description": "Hand-rolled agent loops rot the same way: model calls scattered, retries and sessions bolted on. Pi, the SDK under OpenClaw, answers with three decoupled layers.",
+        "image": "https://awesomeintelligence.top/images/blog/openclaw-pi-sdk-runtime-01.svg",
+        "datePublished": "2026-12-01",
+        "dateModified": "2026-12-01",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://awesomeintelligence.top/blog/openclaw-pi-sdk-runtime.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">An Agent Is Not an API Call: Inside the Pi SDK's Three-Layer Runtime</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-12-01">Dec 1, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">AI Agents</span>
+                        <span class="tag">Agent Runtime</span>
+                        <span class="tag">OpenClaw</span>
+                    </div>
+
+                    <!-- Hero image -->
+                    <img class="post-hero-img" src="../images/blog/openclaw-pi-sdk-runtime-01.svg" alt="A three-layer stack diagram: an application on top, then runtime integration (sessions, channels, scheduling, sandbox), the agent loop in pi-agent-core (events, tool calls, budgets, hooks), and the LLM abstraction in pi-ai (model registry, one call surface, streaming events), with arrows showing each layer depends on the one below">
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <p>Your first agent is a while loop and an API key, and it works. Then the second week arrives. Swapping models means editing call sites in a dozen files. Streaming breaks in a different way for every provider. A tool call fails silently and the loop spins on empty results. The process restarts and every conversation is gone. None of these failures is a model failure. They are runtime failures — and they are why "call the LLM" stops being a function in your code and becomes a layer underneath it.</p>
+                        <p>Pi is a TypeScript toolkit that takes that layering seriously. Built by Mario Zechner (of libGDX fame) and now developed under Earendil Works, it is best known as the engine inside OpenClaw, the messaging-gateway agent that embeds Pi's SDK rather than shelling out to it. Pi is not one library but a small monorepo of packages, and the packages line up into three layers that answer three different questions: how do I call a model, how does the model keep working until the task is done, and how does the whole thing survive contact with production? This article walks the three layers — what each one owns, what it deliberately refuses to own, and why the boundaries land where they do.</p>
+                        <p>One housekeeping note before the tour, because the naming has genuinely moved. Early write-ups of this stack — including an April 2026 deep-dive this article draws on — cited packages called <code>@pi-ai/llm</code> and described a standalone context manager that do not match the shipped code. The real packages are <code>pi-ai</code>, <code>pi-agent-core</code>, and <code>pi-coding-agent</code> (plus a terminal-UI package, <code>pi-tui</code>), originally published under the <code>@mariozechner</code> scope and later moved to <code>@earendil-works</code>. Where the older description and the current code disagree, this article follows the code — and treats the older text as what it is: a snapshot of a fast-moving design.</p>
+
+                        <h2>The shape of the stack</h2>
+                        <p>The stack, bottom to top: <strong>pi-ai</strong> is the LLM abstraction — one call surface over many providers. <strong>pi-agent-core</strong> is the agent loop — it wraps the call surface into a cycle of model calls and tool executions, emitted as events. <strong>pi-coding-agent</strong> is the runtime layer — sessions, persistence, built-in tools, and an embeddable session API — and it is at this layer that a host like OpenClaw plugs in its channels, its own tools, and its security model. Your application sits on top and, in principle, only ever talks to the layer directly beneath it.</p>
+                        <p>Layering is an old idea, and its benefits here are the classic three. <strong>Replaceability:</strong> the model is configuration, not code, so swapping providers touches the bottom layer only. <strong>Testability:</strong> each layer can be exercised against a fake version of the one below — a scripted model makes the loop deterministic, a stub loop makes session logic testable. <strong>Extensibility:</strong> new providers, new tools, and new channels all enter through registration at their own layer instead of surgery on the core. The rest of this article is those three claims, layer by layer.</p>
+
+                        <h2>Layer 1 — pi-ai: the model is data</h2>
+                        <p>The bottom layer's founding decision is that a model is not a client object you construct — it is a record in a registry. You ask for a model by identifier, and what you get back is data: which provider serves it, its context window and output limits, what it costs per token, and which capabilities it supports, such as tool calling or reasoning modes. That sounds like bookkeeping until you price the alternative: capability checks and cost math scattered through application code, each one hard-coding assumptions about a specific model that will be stale within a quarter. A registry turns "which model, at what price, with what limits" into a query, and it gives usage accounting a single choke point to live in.</p>
+                        <p>On top of the registry sits one call surface. However a provider actually talks — its own SDK, its own streaming wire format, its own error dialect — pi-ai normalizes it into a small set of operations: complete a context, or stream one. Streaming is where the normalization earns its keep. Every provider streams differently, but the layer above only wants one shape: a sequence of events — text arriving, a tool call assembling, the turn finishing or failing. Consume the events and you never learn which provider produced them. The shape of that surface, in spirit, is this (illustrative — the exact signatures evolve with the SDK, the pattern is the point):</p>
+                        <pre><code>// Illustrative sketch of the pi-ai pattern — not API documentation.
+const model = getModel("anthropic", "claude-sonnet-4-5"); // a registry lookup
+
+for await (const event of streamSimple(model, context)) {
+  // one event shape, whichever provider is underneath:
+  // text deltas, tool-call fragments, completion, error
+}</code></pre>
+                        <p>Two design consequences are worth naming. First, providers become adapters: supporting a new one means implementing the layer's contract once, behind the registry, and every agent above inherits it — pi-ai's provider list runs from the big hosted APIs to local runtimes, all reached the same way. Second, conversation itself becomes shared vocabulary: messages and contexts are types defined at this layer, so the loop above and the session machinery above that are all manipulating the same objects rather than translating between rival formats. Context handling — trimming, compacting, persisting — can then be built once, higher up, on stable types.</p>
+
+                        <h2>Layer 2 — pi-agent-core: the loop is an event stream</h2>
+                        <p>If layer 1 answers "how do I call a model," layer 2 answers "how does the model keep working." Its core is the agent loop in its canonical form: send the context to the model, execute whatever tool calls come back, feed the results in as new messages, and repeat until the model stops on its own. Every agent framework has this loop. What distinguishes Pi's is not the cycle but the instrumentation: the loop emits <em>everything</em> as events — message updates as tokens land, tool executions starting and ending, turns beginning and closing, the run settling or failing.</p>
+                        <p>Events sound like a logging feature. They are actually the layer's interface. A terminal UI renders them. A gateway relays them to a phone as a typing indicator and a growing reply. A test harness asserts on them. A supervisor watches them for the run that has gone quiet or gone rogue. Because the loop's consumers subscribe rather than poll, the loop itself stays ignorant of who is watching — which is exactly the ignorance you want in a component that will be embedded in a CLI one day and a messaging gateway the next.</p>
+                        <p>Tools, in this layer, are typed contracts rather than bare functions. A tool declares a name, a description written for the model, a JSON Schema for its parameters (Pi uses TypeBox, so the schema and the TypeScript type are one artifact), and an execute function. The loop validates arguments against the schema before anything runs — a malformed call from the model becomes a legible error fed back to the model, not a stack trace in your process. Again in illustrative form:</p>
+                        <pre><code>// Illustrative sketch of a pi-agent-core tool definition.
+const readFile: AgentTool = {
+  name: "read_file",
+  description: "Read a UTF-8 text file and return its contents.",
+  parameters: Type.Object({ path: Type.String() }),
+  execute: async (_id, { path }) =&gt; ({ content: await readText(path) }),
+};</code></pre>
+                        <p>The loop is also where restraint lives, because the loop is where agents misbehave. An unbounded agent is a cost and safety incident on a timer, so the controls belong to this layer: caps on steps, tokens, and wall-clock time; hooks that can inspect — and block or rewrite — a tool call before it executes; and approval points where a human is asked before something irreversible happens. Pi's own philosophy here is notably austere: the core stays minimal, and capabilities like permission prompts are pushed outward into extensions and the host rather than baked into the loop. You can disagree with where any single control sits, but the placement principle is sound — budgets enforced by prompts are suggestions, budgets enforced by the loop are facts.</p>
+
+                        <h2>Layer 3 — runtime integration: where agents go to work</h2>
+                        <p>A loop with tools is a demo. What turns it into a system is everything around it: conversations that persist, users who arrive from five different apps, credentials that rotate, work that queues instead of colliding. That is the third layer. Within Pi itself, <code>pi-coding-agent</code> supplies the session machinery — an embeddable session object (created through <code>createAgentSession</code>), a session manager that persists conversations (in Pi's case, as JSONL transcripts that support resuming and even branching), context compaction for long-running sessions, auth storage, and a set of built-in file and shell tools. None of that is agent "intelligence." All of it is what the intelligence needs in order to be reachable tomorrow.</p>
+                        <p>OpenClaw shows what this layer is for. Rather than spawning Pi as a subprocess or talking to it over RPC, OpenClaw imports the SDK and instantiates agent sessions inside its own messaging gateway. Embedding buys control that a process boundary would not: the host injects its own tools alongside (and sometimes instead of) the built-ins, assembles a per-channel system prompt, rotates across auth profiles when a provider fails over, and sandboxes the dangerous tools — OpenClaw replaces the stock shell tool with its own sandboxed execution, and customizes file tools to respect its workspace rules. The gateway contributes the concerns the SDK should never know about: channel adapters that normalize a Telegram message, a Discord mention, a CLI line, and an HTTP request into the same internal event; session isolation so concurrent conversations never share context; scheduling and cancellation for runs; and an audit trail of what the agent did on whose behalf.</p>
+                        <p>Trace one message through the stack and the layering stops being abstract. A question lands on Telegram; the channel adapter turns it into an internal event. The runtime finds or creates that conversation's session and loads its persisted context. The loop starts: it hands the context to layer 1, which resolves the configured model from the registry and streams the call. The model asks for a tool; the loop validates and runs it — inside the host's sandbox, because the host configured it that way — and feeds the result back. Tokens stream out as events; the runtime renders them into the channel's idiom and delivers the reply. Every layer did one job, and no layer needed to know the others' business: the model layer never heard of Telegram, and the channel never heard of token pricing.</p>
+
+                        <h2>What to steal for your own runtime</h2>
+                        <p>You do not need Pi, or OpenClaw, to use this design. The transferable ideas are smaller than the stack:</p>
+                        <ul>
+                            <li><strong>Treat the model as data.</strong> A registry of identifiers plus capability and cost metadata beats client objects sprinkled through your code the first time you swap models — and you will swap models.</li>
+                            <li><strong>Normalize streaming once.</strong> One event shape between the providers and everything else. Every consumer you add later — UI, logs, billing, tests — will thank you.</li>
+                            <li><strong>Make the loop emit events before you need them.</strong> Retrofitting observability into a loop that only returns final answers is miserable; emitting events from day one is nearly free.</li>
+                            <li><strong>Put budgets in the loop, not in the prompt.</strong> Step, token, and time caps, plus hooks that can veto a tool call, are the difference between an agent that is usually fine and one that is bounded by construction.</li>
+                            <li><strong>Treat sessions as infrastructure.</strong> Persistence, isolation, and compaction are a layer with an owner, not a feature each agent re-implements against a database it half-remembers.</li>
+                            <li><strong>Keep channels at the edge.</strong> Adapters translate the outside world into your events and back. The day the same agent must answer on a new platform, the core should not change at all.</li>
+                        </ul>
+                        <p>And one honest caveat: layering is not free. Every boundary is indirection — a stack trace that crosses three packages, a behavior you must learn to attribute to the right layer. For a weekend demo, the while loop and the API key are the correct architecture. The three-layer split earns its complexity at the point where the agent has users, a bill, and a blast radius — which, for a successful agent, arrives faster than anyone plans.</p>
+
+                        <h2>The takeaway</h2>
+                        <p>Pi's three layers are an answer to a question every agent builder eventually faces: how does "call the LLM" grow up into "run an agent, reliably, for other people"? The answer on offer here is separation with discipline — models as data behind a registry at the bottom, an event-emitting loop with typed tools and hard budgets in the middle, and sessions, channels, and security as a distinct integration layer on top, each layer depending only on the abstraction beneath it. The specific packages will keep moving; they already have, names and all. The boundaries are the durable part, and they are worth copying even if you never install the SDK.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="openclaw-vs-hermes.html">
+                            <small>← Previous</small>
+                            Always On or Always Learning? OpenClaw, Hermes, and the Fork in Agent Design
+                        </a>
+                        <a class="next" href="openclaw-multi-agent-orchestration.html">
+                            <small>Next →</small>
+                            From One Agent to an Agent Team: Subagent Orchestration, Run Like Production
+                        </a>
+                    </nav>
+
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>

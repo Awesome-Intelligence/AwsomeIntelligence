@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">careers — the programmer's new business card</text>
+
+  <!-- Old card -->
+  <rect x="130" y="185" width="400" height="230" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <text x="155" y="228" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="21" fill="#8b949e">OLD CARD</text>
+  <text x="155" y="272" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#e6edf3">PROFICIENT IN:</text>
+  <text x="155" y="308" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#8b949e">Java · Python · Go</text>
+  <text x="155" y="344" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#8b949e">Spring · Django · K8s</text>
+  <text x="155" y="380" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#8b949e">"10 yrs experience"</text>
+  <!-- strikethrough -->
+  <line x1="140" y1="240" x2="520" y2="400" stroke="#f85149" stroke-width="4"/>
+  <line x1="140" y1="400" x2="520" y2="240" stroke="#f85149" stroke-width="4"/>
+
+  <!-- Arrow -->
+  <line x1="555" y1="300" x2="628" y2="300" stroke="#3fb950" stroke-width="3"/>
+  <polygon points="645,300 627,290 627,310" fill="#3fb950"/>
+  <text x="600" y="282" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#3fb950" text-anchor="middle">AI</text>
+  <text x="600" y="332" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#8b949e" text-anchor="middle">writes the code</text>
+
+  <!-- New card -->
+  <rect x="670" y="185" width="400" height="230" rx="12" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+  <text x="695" y="228" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="21" fill="#3fb950">NEW CARD</text>
+  <text x="695" y="272" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#e6edf3">I DEFINE PROBLEMS.</text>
+  <text x="695" y="308" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#e6edf3">I KNOW THE DOMAIN.</text>
+  <text x="695" y="344" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#e6edf3">I OWN THE SYSTEM.</text>
+  <text x="695" y="380" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#58a6ff">AI does the typing.</text>
+
+  <!-- Bottom line -->
+  <text x="130" y="490" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e">"proficient in X" <tspan fill="#f85149">── deprecated</tspan></text>
+  <text x="1070" y="490" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#8b949e" text-anchor="end">value: problems solved, not syntax known</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">pi sdk — one runtime, three layers</text>
+
+  <!-- Application -->
+  <rect x="215" y="152" width="770" height="58" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <text x="600" y="189" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#e6edf3" text-anchor="middle">YOUR APPLICATION · agent code</text>
+
+  <!-- Layer 3: runtime integration -->
+  <rect x="215" y="228" width="770" height="86" rx="10" fill="#0d1117" stroke="#bc8cff" stroke-width="2"/>
+  <text x="600" y="264" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="26" fill="#e6edf3" text-anchor="middle">LAYER 3 · RUNTIME INTEGRATION</text>
+  <text x="600" y="294" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#8b949e" text-anchor="middle">sessions · channels · scheduling · sandbox</text>
+
+  <!-- Layer 2: agent loop -->
+  <rect x="215" y="332" width="770" height="86" rx="10" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+  <text x="600" y="368" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="26" fill="#e6edf3" text-anchor="middle">LAYER 2 · AGENT LOOP — pi-agent-core</text>
+  <text x="600" y="398" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#8b949e" text-anchor="middle">events · tool calls · budgets · hooks</text>
+
+  <!-- Layer 1: LLM abstraction -->
+  <rect x="215" y="436" width="770" height="86" rx="10" fill="#0d1117" stroke="#d29922" stroke-width="2"/>
+  <text x="600" y="472" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="26" fill="#e6edf3" text-anchor="middle">LAYER 1 · LLM ABSTRACTION — pi-ai</text>
+  <text x="600" y="502" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#8b949e" text-anchor="middle">model registry · one call surface · streaming events</text>
+
+  <!-- Dependency arrows (left side, pointing down) -->
+  <line x1="168" y1="181" x2="168" y2="262" stroke="#58a6ff" stroke-width="3"/>
+  <polygon points="168,268 158,250 178,250" fill="#58a6ff"/>
+  <line x1="168" y1="285" x2="168" y2="366" stroke="#58a6ff" stroke-width="3"/>
+  <polygon points="168,372 158,354 178,354" fill="#58a6ff"/>
+  <line x1="168" y1="389" x2="168" y2="470" stroke="#58a6ff" stroke-width="3"/>
+  <polygon points="168,476 158,458 178,458" fill="#58a6ff"/>
+  <text x="120" y="330" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#58a6ff" text-anchor="middle" transform="rotate(-90 120 330)">depends on</text>
+
+  <!-- Providers under layer 1 -->
+  <text x="1032" y="486" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#8b949e" text-anchor="middle">providers</text>
+  <text x="1032" y="512" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" fill="#8b949e" text-anchor="middle">below</text>
+</svg>

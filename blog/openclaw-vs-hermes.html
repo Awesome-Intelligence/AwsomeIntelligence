@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>Always On or Always Learning? OpenClaw, Hermes, and the Fork in Agent Design | Awesome Intelligence Blog</title>
+    <meta name="description" content="OpenClaw and Hermes are both open-source personal agents, but they optimize for opposite things: one is a gateway that keeps your agent reachable from every chat app, the other a learning loop that turns experience into reusable skills. How the two architectures differ, where the contrast blurs, and how to choose.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://awesomeintelligence.top/blog/openclaw-vs-hermes.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Always On or Always Learning? OpenClaw, Hermes, and the Fork in Agent Design">
+    <meta property="og:description" content="OpenClaw bets on reachability — a local gateway wired into every messaging app. Hermes bets on learning — an agent that distills each task into reusable skills. Two philosophies, one decision framework.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesomeintelligence.top/blog/openclaw-vs-hermes.html">
+    <meta property="og:image" content="https://awesomeintelligence.top/images/blog/openclaw-vs-hermes-01.svg">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-01">
+    <meta property="article:modified_time" content="2026-12-01">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="OpenClaw">
+    <meta property="article:tag" content="Hermes">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Always On or Always Learning? OpenClaw, Hermes, and the Fork in Agent Design">
+    <meta name="twitter:description" content="OpenClaw bets on reachability — a local gateway wired into every messaging app. Hermes bets on learning — an agent that distills each task into reusable skills. Two philosophies, one decision framework.">
+    <meta name="twitter:image" content="https://awesomeintelligence.top/images/blog/openclaw-vs-hermes-01.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Always On or Always Learning? OpenClaw, Hermes, and the Fork in Agent Design",
+        "description": "OpenClaw and Hermes are both open-source personal agents, but they optimize for opposite things: one is a gateway that keeps your agent reachable from every chat app, the other a learning loop that turns experience into reusable skills. How the two architectures differ, where the contrast blurs, and how to choose.",
+        "image": "https://awesomeintelligence.top/images/blog/openclaw-vs-hermes-01.svg",
+        "datePublished": "2026-12-01",
+        "dateModified": "2026-12-01",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://awesomeintelligence.top/blog/openclaw-vs-hermes.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">Always On or Always Learning? OpenClaw, Hermes, and the Fork in Agent Design</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-12-01">Dec 1, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">AI Agents</span>
+                        <span class="tag">OpenClaw</span>
+                        <span class="tag">Hermes</span>
+                    </div>
+
+                    <!-- Hero image -->
+                    <img class="post-hero-img" src="../images/blog/openclaw-vs-hermes-01.svg" alt="Two agent architectures side by side: on the left, messaging channels flow into a central OpenClaw gateway; on the right, the Hermes learning loop cycles from task to action to a distilled skill file and back to the next task">
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <p>Two open-source agent frameworks broke out in early 2026, and on a feature list they look like the same product. Both run on your own machine. Both put a large language model in charge of real tools — shell commands, files, browsers, scheduled jobs. Both are free, MIT-licensed, and model-agnostic. Yet OpenClaw and Hermes are built around opposite first principles, and the difference decides which one will actually fit your life.</p>
+                        <p>OpenClaw's founding question is: <em>how does an agent stay reachable?</em> Its answer is a gateway — a long-lived daemon on your machine that wires the agent into every messaging app you already use, so the agent becomes a place you can always talk to. Hermes's founding question is different: <em>how does an agent stop starting from zero?</em> Its answer is a learning loop — a cycle that turns every finished task into written-down, reusable competence. Reachability versus accumulation. Everything else in both architectures follows from that choice.</p>
+
+                        <h2>The fork, in one view</h2>
+                        <ul>
+                            <li><strong>First principle.</strong> OpenClaw optimizes for being there: always on, every channel, proactive. Hermes optimizes for getting better: every task should leave the system smarter than it found it.</li>
+                            <li><strong>Unit of extension.</strong> OpenClaw grows by adding channels and installing skills built by you or the community. Hermes grows by authoring its own skills from experience, on top of whatever you install.</li>
+                            <li><strong>Memory.</strong> OpenClaw keeps session context and memory files that live next to the gateway. Hermes maintains a three-layer memory — session context, persistent facts, procedural skills — and curates it itself.</li>
+                            <li><strong>Stewardship.</strong> OpenClaw, created by Peter Steinberger, has been stewarded since July 2026 by an independent non-profit foundation. Hermes is built by Nous Research, the lab behind the Hermes model family.</li>
+                        </ul>
+
+                        <h2>OpenClaw: the gateway is the product</h2>
+                        <p>OpenClaw began in November 2025 as Peter Steinberger's weekend project and went through two renames before landing on its current name at the end of January 2026. The architecture is a deliberate echo of infrastructure, not of chatbots. At the center sits the <strong>Gateway</strong>: a daemon running on your own hardware that acts as the control plane. It holds connections to more than twenty messaging channels — WhatsApp, Telegram, Signal, Discord, Slack, iMessage, and more — routes each incoming message to the right session and agent, manages tool execution, and streams responses back to wherever you are.</p>
+                        <p>Around the gateway sit the extension points. <strong>Skills</strong> are installable capability packages — the community registry, ClawHub, is where they are shared — that teach the agent new procedures, from managing a calendar to running a morning briefing. Scheduled tasks and heartbeats let the agent initiate rather than merely respond: the morning summary, the reminder, the overnight check happen because the daemon was awake, not because you remembered to ask. And because a reachable agent that can run shell commands is also a security problem, the design carries a permission layer: sandboxing, tool policies, and explicit approval for sensitive actions.</p>
+                        <p>What gateway-first buys you is a change of category. The agent stops being a program you launch and becomes a place that is simply <em>there</em> — the same assistant on your phone, your laptop, and your team chat, with one continuous identity and memory. For personal assistance, home and ops automation, and anything where timing and reachability are the point, that is the whole game.</p>
+                        <p>The costs are the mirror image. An always-on process that holds your credentials, reads your messages, and can execute commands is a serious attack surface, and OpenClaw's openness cuts both ways: its skill registry has already weathered a malicious-skills campaign, which is why vetting skills like dependencies is not optional. The subtler cost is about learning. OpenClaw remembers — sessions, memory files, and (since the 2.0 release in August 2026) a SQLite-backed memory store — but remembering facts is not the same as improving procedures. When a task goes wrong, nothing in the gateway automatically distills the lesson into a better method for next time. Improvement arrives when you, or a skill author, write it down and install it.</p>
+
+                        <h2>Hermes: the loop is the product</h2>
+                        <p>Hermes Agent, released by Nous Research in February 2026, starts from the observation that most agents have amnesia: they solve a problem brilliantly on Monday and re-derive the same solution, mistakes included, on Friday. Its architecture is a closed loop with five beats. A task arrives. The agent first <strong>retrieves context</strong>, searching its persistent memory — full-text search over past sessions, facts, and skills — for anything relevant. It reasons and acts with its tools. Then, the step most frameworks skip: if the task was non-trivial, the agent <strong>documents the outcome</strong>, generalizing what worked into a <em>skill file</em> — a Markdown document with structured metadata, written to the open agentskills.io format. Finally, the skill is persisted and indexed, so the next similar task starts from the distilled procedure instead of from a blank prompt, and using a skill refines it further.</p>
+                        <p>The memory system mirrors the loop. There are three layers: the live session context; persistent facts about you, your projects, and your preferences; and the procedural layer of skills. A user model accumulates how you work, not just what you asked. And because an ever-growing memory rots, Hermes includes a curator function that prunes and archives stale skills — learning, in this design, includes disciplined forgetting. The whole stack is deliberately legible: skills and memories are files you can read, diff, and edit, not vectors in a black box.</p>
+                        <p>What learning-first buys you is compounding. In any domain where your tasks rhyme — maintaining the same codebase, running the same research routine, repeating an ops procedure — the tenth run starts from the accumulated procedure of the previous nine. The agent's competence becomes an asset that sits on your disk and appreciates with use.</p>
+                        <p>It also introduces a failure mode that stateless agents cannot have: a wrong lesson, once distilled, gets repeated faithfully. If the agent writes down a flawed procedure — a deprecated API call, a shortcut that happened to work once — the loop will apply it with confidence until something corrects it. That is why the legibility of the memory matters as much as its existence. Skills you can open, read, and edit are skills you can debug; a learning system whose lessons you cannot inspect is just a slower way to automate a mistake. Hermes's bet is that plain files plus a curator keep the loop honest — but the human still has to look.</p>
+                        <p>The caveats are equally structural. The gains are domain-specific: skills distilled from research workflows do not transfer to code review, so the loop rewards depth in repeated work, not breadth of one-off requests. The benefits also accrue over weeks — on day one, Hermes is an agent with an empty notebook. And while Hermes runs in terminals, IDEs, and messaging apps too, its center of gravity is plainly the loop rather than the front door: it is built less to be your always-present companion on every channel, and more to be the worker that quietly gets better at your recurring jobs.</p>
+
+                        <h2>Where the contrast blurs</h2>
+                        <p>It would be tidy to leave the two in separate boxes, but the honest picture is convergence at the edges. Both are local-first and open source; both speak MCP; both can run unattended and talk to you over chat. OpenClaw has spent 2026 deepening exactly the side Hermes is known for — its 2.0 release rebuilt memory — while Hermes ships messaging integrations that nod at the gateway pattern. Feature checklists will keep converging, because each side can copy the other's features.</p>
+                        <p>What does not converge so easily is the center of gravity: which mechanism the architecture treats as sacred. In OpenClaw, the sacred thing is the session — any message, any channel, routed to one continuous agent. In Hermes, the sacred thing is the loop — no significant task ends without the system writing down what it learned. You can bolt a learning step onto a gateway and a chat front-end onto a learner, and both projects are doing versions of exactly that. But the default behavior under pressure, the thing each system does when nobody configures anything, remains different.</p>
+
+                        <h2>Choosing, in practice</h2>
+                        <ul>
+                            <li><strong>You want one assistant, reachable everywhere, that can nudge you first</strong> — reminders, briefings, quick commands from your phone, control of your own machines. Choose OpenClaw. Reachability is its native terrain, and the channel breadth is unmatched.</li>
+                            <li><strong>Your work is repetitive in a domain and you are tired of re-explaining it</strong> — a long-lived codebase, a research beat, a weekly ops routine. Choose Hermes. The loop turns your corrections into permanent procedure instead of per-session apologies.</li>
+                            <li><strong>You will run it unattended, with real credentials, either way.</strong> Then the deciding factor is your security discipline, not the framework: both designs hand a model your data and a shell. Keep approval gates on destructive actions, sandbox what you can, and audit every skill — self-written, community, or agent-authored — the way you would audit a dependency.</li>
+                            <li><strong>You genuinely need both.</strong> Compose them: a gateway as the front door — receiving, routing, scheduling — with a learning agent behind it doing the recurring deep work. It is more moving parts, but it respects what each architecture is actually for.</li>
+                        </ul>
+
+                        <h2>The takeaway</h2>
+                        <p>Read generously, the OpenClaw–Hermes split is the agent field discovering that "personal agent" names two different scarcities. One scarcity is attention: an assistant that is not there when the moment comes is worthless, so OpenClaw spends its architecture on being there. The other is experience: an assistant that never accumulates what it learns taxes you with the same explanations forever, so Hermes spends its architecture on banking experience. Neither is the correct answer in the abstract. The useful question is which scarcity is yours — and then to pick the framework whose center of gravity compounds the thing you are short of.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="ai-agent-protocols-mcp-a2a-acp-anp.html">
+                            <small>← Previous</small>
+                            Four Protocols Walked In. Two Lanes Remain: MCP, A2A, ACP, and ANP, Redrawn
+                        </a>
+                        <a class="next" href="openclaw-pi-sdk-runtime.html">
+                            <small>Next →</small>
+                            An Agent Is Not an API Call: Inside the Pi SDK's Three-Layer Runtime
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>

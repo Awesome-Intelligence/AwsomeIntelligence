@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect x="70" y="70" width="1060" height="490" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <circle cx="115" cy="112" r="9" fill="#f85149"/>
+  <circle cx="148" cy="112" r="9" fill="#d29922"/>
+  <circle cx="181" cy="112" r="9" fill="#3fb950"/>
+  <text x="600" y="120" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" fill="#8b949e" text-anchor="middle">agent.run(&quot;hello&quot;) — what actually runs</text>
+
+  <!-- The mental model: one call -->
+  <rect x="130" y="155" width="940" height="105" rx="14" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="7 7"/>
+  <text x="152" y="188" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#8b949e">THE MENTAL MODEL — ONE CALL</text>
+  <text x="180" y="232" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#e6edf3">YOU: &quot;hello&quot;</text>
+  <line x1="420" y1="224" x2="520" y2="224" stroke="#8b949e" stroke-width="2.5"/>
+  <polygon points="522,224 504,215 504,233" fill="#8b949e"/>
+  <rect x="540" y="198" width="120" height="52" rx="10" fill="#0d1117" stroke="#8b949e" stroke-width="2"/>
+  <text x="600" y="233" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#e6edf3" text-anchor="middle">LLM</text>
+  <line x1="680" y1="224" x2="780" y2="224" stroke="#8b949e" stroke-width="2.5"/>
+  <polygon points="782,224 764,215 764,233" fill="#8b949e"/>
+  <text x="800" y="232" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#e6edf3">AGENT: &quot;Hi there!&quot;</text>
+
+  <!-- The pipeline: five calls -->
+  <text x="130" y="322" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" fill="#8b949e">A TYPICAL AGENT PIPELINE — FIVE CALLS, SOMETIMES MORE</text>
+
+  <!-- Call 1 -->
+  <rect x="130" y="345" width="167" height="98" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="213" y="378" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b949e" text-anchor="middle">CALL 1</text>
+  <text x="213" y="412" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#e6edf3" text-anchor="middle">INTENT</text>
+  <line x1="297" y1="394" x2="317" y2="394" stroke="#58a6ff" stroke-width="3"/>
+  <polygon points="321,394 305,385 305,403" fill="#58a6ff"/>
+
+  <!-- Call 2 -->
+  <rect x="323" y="345" width="167" height="98" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="406" y="378" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b949e" text-anchor="middle">CALL 2</text>
+  <text x="406" y="412" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#e6edf3" text-anchor="middle">CONTEXT</text>
+  <line x1="490" y1="394" x2="510" y2="394" stroke="#58a6ff" stroke-width="3"/>
+  <polygon points="514,394 498,385 498,403" fill="#58a6ff"/>
+
+  <!-- Call 3 -->
+  <rect x="516" y="345" width="167" height="98" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="599" y="378" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b949e" text-anchor="middle">CALL 3</text>
+  <text x="599" y="412" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#e6edf3" text-anchor="middle">PLAN</text>
+  <line x1="683" y1="394" x2="703" y2="394" stroke="#58a6ff" stroke-width="3"/>
+  <polygon points="707,394 691,385 691,403" fill="#58a6ff"/>
+
+  <!-- Call 4: the one the user sees -->
+  <rect x="709" y="345" width="167" height="98" rx="10" fill="#0d1117" stroke="#3fb950" stroke-width="2.5"/>
+  <text x="792" y="378" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b949e" text-anchor="middle">CALL 4</text>
+  <text x="792" y="412" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#3fb950" text-anchor="middle">GENERATE</text>
+  <line x1="876" y1="394" x2="896" y2="394" stroke="#58a6ff" stroke-width="3"/>
+  <polygon points="900,394 884,385 884,403" fill="#58a6ff"/>
+
+  <!-- Call 5 -->
+  <rect x="902" y="345" width="167" height="98" rx="10" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <text x="985" y="378" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#8b949e" text-anchor="middle">CALL 5</text>
+  <text x="985" y="412" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="23" fill="#e6edf3" text-anchor="middle">CHECK</text>
+
+  <text x="792" y="472" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#3fb950" text-anchor="middle">↑ the only output you ever see</text>
+
+  <!-- Footer notes -->
+  <text x="130" y="522" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" fill="#8b949e">every hop adds <tspan fill="#d29922">latency · tokens · a failure mode</tspan></text>
+  <text x="1070" y="522" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#8b949e" text-anchor="end">an illustrative chain — not a product spec</text>
+</svg>
