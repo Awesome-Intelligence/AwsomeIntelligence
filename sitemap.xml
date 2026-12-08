@@ -10,11 +10,41 @@
     <!-- Blog index -->
     <url>
         <loc>https://blog.awesomeintelligence.top/blog/</loc>
-        <lastmod>2026-12-01</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.9</priority>
     </url>
     <!-- Blog posts -->
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/t3-code-remote-control-coding-agents.html</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/orca-parallel-coding-agents.html</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/opencode-open-source-coding-agent.html</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/goose-general-purpose-ai-agent.html</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blog.awesomeintelligence.top/blog/crush-terminal-coding-agent.html</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
     <url>
         <loc>https://blog.awesomeintelligence.top/blog/openclaw-gateway-design-philosophy.html</loc>
         <lastmod>2026-12-01</lastmod>

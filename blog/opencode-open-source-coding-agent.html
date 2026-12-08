@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>The Open-Source Coding Agent With 231,682 Stars: What OpenCode Gets Right | Awesome Intelligence Blog</title>
+    <meta name="description" content="OpenCode is the open-source AI coding agent from Anomaly: a terminal-first TUI (plus a beta desktop app) that works with any model, ships a full-access build agent and a read-only plan agent, and has quietly become one of the most-starred developer tools on GitHub. A close look at the design choices behind the numbers.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://awesomeintelligence.top/blog/opencode-open-source-coding-agent.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="The Open-Source Coding Agent With 231,682 Stars: What OpenCode Gets Right">
+    <meta property="og:description" content="OpenCode is the open-source AI coding agent from Anomaly: a terminal-first TUI (plus a beta desktop app) that works with any model, ships a full-access build agent and a read-only plan agent, and has quietly become one of the most-starred developer tools on GitHub. A close look at the design choices behind the numbers.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://awesomeintelligence.top/blog/opencode-open-source-coding-agent.html">
+    <meta property="og:image" content="https://awesomeintelligence.top/images/blog/opencode-open-source-coding-agent-01.svg">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-08">
+    <meta property="article:modified_time" content="2026-12-08">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="Developer Tools">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Open-Source Coding Agent With 231,682 Stars: What OpenCode Gets Right">
+    <meta name="twitter:description" content="OpenCode is the open-source AI coding agent from Anomaly: a terminal-first TUI (plus a beta desktop app) that works with any model, ships a full-access build agent and a read-only plan agent, and has quietly become one of the most-starred developer tools on GitHub. A close look at the design choices behind the numbers.">
+    <meta name="twitter:image" content="https://awesomeintelligence.top/images/blog/opencode-open-source-coding-agent-01.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "The Open-Source Coding Agent With 231,682 Stars: What OpenCode Gets Right",
+        "description": "OpenCode is the open-source AI coding agent from Anomaly: a terminal-first TUI (plus a beta desktop app) that works with any model, ships a full-access build agent and a read-only plan agent, and has quietly become one of the most-starred developer tools on GitHub. A close look at the design choices behind the numbers.",
+        "image": "https://awesomeintelligence.top/images/blog/opencode-open-source-coding-agent-01.svg",
+        "datePublished": "2026-12-08",
+        "dateModified": "2026-12-08",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://awesomeintelligence.top/blog/opencode-open-source-coding-agent.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+<!-- BEGIN ADSENSE (managed by adsense_inject.py) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7892828007840416"
+             crossorigin="anonymous"></script>
+    <!-- END ADSENSE -->
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">The Open-Source Coding Agent With 231,682 Stars: What OpenCode Gets Right</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-12-08">Dec 8, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">AI Agents</span>
+                        <span class="tag">Developer Tools</span>
+                    </div>
+
+                    <!-- Hero image -->
+                    <img class="post-hero-img" src="../images/blog/opencode-open-source-coding-agent-01.svg" alt="Diagram of the OpenCode terminal interface with two switchable agents, build with full access and plan read-only, and a general subagent for complex searches">
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+<p>Star counts are a crude instrument, but some numbers are hard to argue with. OpenCode, the open-source AI coding agent maintained by Anomaly, has 231,682 stars on GitHub — a figure that puts it in the company of foundational infrastructure projects, not utilities. It achieved that as a terminal application in a market where the famous names are venture-backed IDEs. Whatever you think of the tool, the adoption curve says the design resonates. This review looks at what the design actually is.</p>
+
+<h2>Terminal-first, model-agnostic, unambiguously open</h2>
+<p>OpenCode's posture is the inverse of the typical AI editor. There is no forked VS Code, no required account tier, no house model. You install it — a curl script, npm, Homebrew, pacman, mise, or Nix — and connect whatever models you have access to. The agent loop, the interface, and the configuration live in the open; the intelligence is a commodity you plug in. For developers burned by tools that pivoted, paywalled, or sunsetted, that inversion is the entire pitch: the part you build your workflow on is the part nobody can take away.</p>
+<p>A desktop application exists in beta for macOS, Windows, and Linux, but the center of gravity is the terminal UI, and the project treats it as a first-class interface rather than a fallback: fast, keyboard-driven, and scriptable in the ways terminal tools are expected to be.</p>
+
+<h2>Two agents, one keystroke apart</h2>
+<p>The most instructive design decision is that OpenCode ships two built-in agents and a Tab key to switch between them. <strong>Build</strong> is the default: full access, edits files, runs commands, does the work. <strong>Plan</strong> is read-only by construction — it denies file edits by default and asks permission before running bash commands, which makes it the right mode for exploring an unfamiliar codebase or arguing about an approach before anything is touched.</p>
+<p>That split encodes a workflow lesson many agent users learn the hard way: exploration and execution want different permission postures, and mixing them in one mode produces either recklessness or friction. OpenCode makes the mode switch explicit and cheap, so you actually do it. Behind the scenes there is also a <strong>general</strong> subagent for complex searches and multistep tasks, invocable with <code>@general</code> in a message — the main agent delegates the digging instead of polluting its own context with it.</p>
+
+<h2>What the scale implies</h2>
+<p>Popularity at this level changes the tool itself. The README is maintained in more than twenty languages, installation covers essentially every package ecosystem a developer might inhabit, and the contribution pipeline is a documented front door rather than an afterthought. Ecosystem gravity compounds: more users produce more bug reports, more integrations, more answered questions in search results — the unglamorous assets that decide whether a tool survives contact with a new machine at 11 p.m.</p>
+<p>It also means the project's center of gravity has shifted from "promising experiment" to "infrastructure other tools build on" — the README now carries a naming note asking derivative projects not to imply affiliation, a problem only genuinely successful open-source projects have.</p>
+
+<h2>The trade-offs</h2>
+<ul>
+<li><strong>You assemble the stack.</strong> Model choice, keys, and configuration are yours, which means the first-run experience depends on decisions a hosted product would make for you.</li>
+<li><strong>Terminal-first is a filter.</strong> The beta desktop app softens this, but OpenCode's natural user thinks in shells. GUI-first developers will feel the altitude.</li>
+<li><strong>Open source moves in public, including the messy parts.</strong> Release cadence is rapid and the issue tracker is a river. The flip side of "nobody can take it away" is "nobody is obliged to polish it for you."</li>
+</ul>
+
+<h2>The takeaway</h2>
+<p>OpenCode demonstrates that the open-source, model-agnostic position is not a compromise in the coding-agent market — for a large population of developers it is the preference. Its build/plan split is a small, copyable idea that improves any agent workflow, and its scale has turned it into a reference point competitors must answer. If you want one terminal agent to try first in this category, the burden of proof currently sits with the alternatives.</p>
+<p>Project: <a href="https://github.com/anomalyco/opencode">github.com/anomalyco/opencode</a> — 231,682 stars, verified December 8, 2026.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="goose-general-purpose-ai-agent.html">
+                            <small>← Previous</small>
+                            Beyond Code Suggestions: Goose Is an Agent for the Whole Desk
+                        </a>
+                        <a class="next" href="orca-parallel-coding-agents.html">
+                            <small>Next →</small>
+                            One Conductor, Many Agents: Orca Turns Parallel AI Coding Into a Managed Team
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>
