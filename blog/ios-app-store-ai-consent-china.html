@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>Shipping an AI Feature on iOS as a Solo Developer: Consent Dialogs, App Review Guideline 5.1.2(i), and Turning AI Off for Mainland China | Awesome Intelligence Blog</title>
+    <meta name="description" content="What I learned preparing the 2.0 update of my iOS self-management app: adding built-in AI with an explicit consent dialog, updating the privacy policy and privacy manifest, and disabling AI entirely for the mainland China storefront to match my AIGC declaration.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://blog.awesomeintelligence.top/blog/ios-app-store-ai-consent-china.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Shipping an AI Feature on iOS as a Solo Developer: Consent Dialogs, App Review Guideline 5.1.2(i), and Turning AI Off for Mainland China">
+    <meta property="og:description" content="What I learned preparing the 2.0 update of my iOS self-management app: adding built-in AI with an explicit consent dialog, updating the privacy policy and privacy manifest, and disabling AI entirely for the mainland China storefront to match my AIGC declaration.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://blog.awesomeintelligence.top/blog/ios-app-store-ai-consent-china.html">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-14">
+    <meta property="article:modified_time" content="2026-12-14">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="iOS development">
+    <meta property="article:tag" content="App Review">
+    <meta property="article:tag" content="Trace">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Shipping an AI Feature on iOS as a Solo Developer: Consent Dialogs, App Review Guideline 5.1.2(i), and Turning AI Off for Mainland China">
+    <meta name="twitter:description" content="What I learned preparing the 2.0 update of my iOS self-management app: adding built-in AI with an explicit consent dialog, updating the privacy policy and privacy manifest, and disabling AI entirely for the mainland China storefront to match my AIGC declaration.">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Shipping an AI Feature on iOS as a Solo Developer: Consent Dialogs, App Review Guideline 5.1.2(i), and Turning AI Off for Mainland China",
+        "description": "What I learned preparing the 2.0 update of my iOS self-management app: adding built-in AI with an explicit consent dialog, updating the privacy policy and privacy manifest, and disabling AI entirely for the mainland China storefront to match my AIGC declaration.",
+        "datePublished": "2026-12-14",
+        "dateModified": "2026-12-14",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://blog.awesomeintelligence.top/blog/ios-app-store-ai-consent-china.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+<!-- BEGIN ADSENSE (managed by adsense_inject.py) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7892828007840416"
+             crossorigin="anonymous"></script>
+    <!-- END ADSENSE -->
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">Shipping an AI Feature on iOS as a Solo Developer: Consent Dialogs, App Review Guideline 5.1.2(i), and Turning AI Off for Mainland China</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-12-14">December 14, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">iOS development</span>
+                        <span class="tag">App Review</span>
+                        <span class="tag">Trace</span>
+                    </div>
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <h2>The update I thought would be simple</h2>
+
+                        <p>My iOS app started life as a self-management app called 自我管理 — literally &quot;self-management&quot; — and it has been live on the App Store while I built its successor, Trace, on other platforms. This December I decided the iOS line would not wait for a brand-new app record. Instead, the existing app gets a 2.0 update: the fuller Trace experience — goals, habits, records across different time scales, the people module — brought into the app that already has users, a bundle identity, and a review history. Then I added AI, and a routine version bump turned into the most instructive review-preparation exercise of my indie career so far.</p>
+
+                        <p>I want to be precise about where things stand, because precision is the whole subject of this post. The 2.0 work — built-in AI, a first-use consent dialog, an updated privacy policy, the version bump, and a privacy manifest for the widget extension — is written and pushed to my repository. I compile and device-test the build myself. What I am describing here is preparation: the reasoning, the declarations, and the edge cases I had to settle before I can honestly press the submit button. If you are a solo developer adding an AI feature to an existing iOS app, especially one sold in mainland China, this is the checklist I wish someone had handed me.</p>
+
+                        <h2>Why built-in AI, and why that changed everything</h2>
+
+                        <p>On Android, Trace&#x27;s AI story can lean on flexibility. On iOS I made a different call: the AI is built in, powered by a model service I chose (Agnes AI), rather than asking every user to bring their own API key. My reasoning was about who the app is for. A self-management app is used by people who want to reflect on their week, not by people who want to administer API credentials. Asking a non-technical user to create an account with a model provider, generate a key, paste it into a settings screen, and understand token billing is asking them to do my job. Built-in AI means the feature works when they tap it.</p>
+
+                        <p>But built-in AI also means I am now the party sending user content to a third-party model. Trace is local-first: goals, habits, and records live on the device as Markdown files the user owns, with no account standing between the user and their data. The moment an AI feature exists, that clean story gets a footnote — some text, chosen by the user, leaves the device and goes to a model provider. Everything else in this post follows from that footnote. Apple has rules about it. China has rules about it. And my own product principles have rules about it. All three had to be satisfied at the same time, in the same build.</p>
+
+                        <h2>Guideline 5.1.2(i): consent before your data meets a model</h2>
+
+                        <p>Apple&#x27;s App Review Guideline 5.1.2(i) addresses exactly this situation: apps that share personal data with third-party AI services must clearly disclose what is shared and with whom, and must obtain the user&#x27;s permission before doing so. When I first read that requirement, my reaction was that it described what I already intended to do. My second reaction, the useful one, was to notice how many ways a well-intentioned implementation can still fall short of it.</p>
+
+                        <p>A line buried in a privacy policy is disclosure in the legal sense, but it is not the clear, in-context disclosure the guideline is aiming at. A consent toggle in a settings screen that nobody opens is permission in only the most theoretical sense. What I settled on is a first-use consent dialog: the first time a user reaches for an AI feature, before anything is sent anywhere, the app explains in plain language that the text they choose will be sent to a third-party AI service to generate the response, and asks them to agree or decline. Declining leaves the rest of the app fully functional — goals, habits, records, people, everything that makes Trace Trace works without AI, because it always did. Consent that punishes refusal is not consent; it is a toll booth.</p>
+
+                        <p>The details matter more than the headline. The dialog has to appear before the first transmission, not alongside it. It has to name the kind of data involved — the records or text the user selects for that request — rather than gesturing at &quot;your data&quot; in the abstract. It has to be revocable, because permission given once in December should not be irrevocable forever. And the privacy policy has to tell the same story as the dialog, in the same terms, because a reviewer comparing the two is exactly the kind of check I should assume will happen. I rewrote the relevant sections of my privacy policy alongside the dialog, not after it, so the two could not drift apart.</p>
+
+                        <p>There is a temptation, as a solo developer, to treat this as compliance overhead — screens to build that no user asked for. I have come to see it differently. Trace&#x27;s entire pitch is that your life stays in files you own and nothing leaves without your say-so. The consent dialog is not overhead on that pitch; it is the pitch, made visible at the exact moment it matters.</p>
+
+                        <h2>The mainland China problem: my declaration says no AI</h2>
+
+                        <p>Here is where my situation gets specific, and where I nearly created a serious problem for myself. For mainland China, apps that offer AI-generated content fall under AIGC filing and declaration requirements. For the currently live version of my app — which has no AI features — my declaration, accurately, says the app does not provide AIGC services. That declaration has a deadline attached for the existing version, falling at the end of January 2027, and it must remain truthful.</p>
+
+                        <p>Now consider what happens if I ship 2.0 with built-in AI enabled everywhere. In the mainland China storefront, the app would suddenly offer AI-generated content while my declaration on file says it does not. The code and the paperwork would contradict each other, and the paperwork is what regulators and reviewers read. This is the kind of mismatch that is invisible in testing — the app works beautifully — and expensive in every other way. I caught it by auditing my own release checklist against the code, which is a habit I now recommend to every solo developer: periodically re-read your declarations as if you were the reviewer, and check them against what the binary actually does today, not what it did when you filed.</p>
+
+                        <p>The fix I chose is regional: in the mainland China storefront, AI is off. Not reduced, not hidden behind a warning — off. Every AI entry point is disabled and hidden, so a user in that storefront sees the complete self-management app with no AI surface at all, and the consent dialog never appears because there is nothing to consent to. That keeps the binary consistent with the AIGC declaration, and it keeps my marketing honest too: anywhere I describe the iOS app&#x27;s AI features, I have to note the regional difference rather than letting mainland users discover it by absence.</p>
+
+                        <h2>Deciding the storefront, and the edge case that matters</h2>
+
+                        <p>&quot;Turn AI off in mainland China&quot; is one sentence of product intent and several decisions of implementation. The signal I use is the App Store storefront — the region of the user&#x27;s App Store account — rather than GPS location or device language. Storefront is the right signal because the declaration regime follows the storefront where the app is distributed, and because a Chinese-speaking user with a US storefront account is, for these purposes, a US storefront user. Language would misclassify people in both directions. Location would add a permission prompt and a privacy cost to answer a question the store already answers.</p>
+
+                        <p>The edge case that took the most thought is the unknown storefront: what should the app do when it cannot determine the region — a fresh install before the storefront resolves, a TestFlight build, a reviewer&#x27;s device in an unexpected configuration? I chose to default to allowing AI when the storefront is unknown. The reasoning is about who bears the cost of uncertainty. If unknown defaults to off, then App Review and my own TestFlight testers may never see the AI feature I am asking Apple to approve, which invites a rejection for a feature that appears missing or broken. If unknown defaults to on, the risk is a mainland user briefly seeing AI before the storefront resolves — a real risk, but one bounded by the fact that the storefront normally resolves quickly and the consent dialog still stands between the user and any data leaving the device. Neither default is free. I picked the one that keeps review honest and keeps the consent gate as the backstop, and I wrote the reasoning down where future me will find it.</p>
+
+                        <p>I should be candid that this regional switch is the piece I handed to a coding assistant with a written specification rather than writing entirely by hand, and that its completion is something I verify against the spec — storefront CHN disables and hides all AI entries, no consent popup in that region, unknown storefront defaults to allow — rather than assume. Delegating code does not delegate the declaration. If the switch is wrong, the mismatch is mine.</p>
+
+                        <h2>The unglamorous artifacts: identifiers, manifests, policy</h2>
+
+                        <p>Around the headline decisions sits a layer of artifacts that solo developers neglect at their peril. I brought the app&#x27;s identifiers back to the live 自我管理 set — the bundle identity that existing users already have installed — because a 2.0 update that accidentally presents as a different app would strand those users and orphan their data. That sounds obvious, and yet identifier drift is exactly the kind of thing that happens when a codebase has been renamed, forked, and developed under a new product name for months, as mine was. Verifying the identifiers against the live record, character for character, took minutes and removed a whole category of launch-day disaster.</p>
+
+                        <p>The widget extension needed its own privacy manifest, declaring what the widget accesses and why, consistent with the main app&#x27;s declarations. Widgets are easy to forget because they feel like decoration; to the review process they are separate binaries with separate data access, and an inconsistency there reads as carelessness everywhere. Similarly, the privacy policy, the App Store privacy labels, the consent dialog, and the in-app descriptions form a single web of statements about data. My rule for this release was that any sentence about AI or data in any one of them had to be checked against all the others. It is slow work. It is also the work.</p>
+
+                        <p>There is also the question of what to tell the reviewer. App Review notes are where a solo developer can prevent misunderstandings instead of appealing them afterward: explain that AI is built in, that a consent dialog precedes any data sharing under guideline 5.1.2(i), that AI is disabled in the mainland China storefront, and how to reach the AI feature to test it. A reviewer who understands the design is a reviewer who can approve it. Writing those notes forced me to state my own design clearly, which exposed two ambiguities I then fixed in the app rather than explaining away in the notes.</p>
+
+                        <h2>What I would tell another solo developer</h2>
+
+                        <p>First, treat declarations as code. Your AIGC filing, your privacy labels, and your privacy policy are statements about a binary, and binaries change. Every feature that touches data or content generation should trigger a re-read of every declaration you have on file, before the feature ships, not after a reviewer or regulator notices.</p>
+
+                        <p>Second, build the consent experience as part of the feature, not as a wrapper around it. If your app&#x27;s promise involves user control — and if you are adding AI to a personal-data app, it had better — then the moment of consent is a product moment. Design it with the same care as the feature behind it, make refusal costless, and make revocation easy to find.</p>
+
+                        <p>Third, decide regional behavior explicitly and write down the edge cases. &quot;AI off in mainland China&quot; became a real design only when I specified the signal (storefront), the surface (entries hidden, not just disabled), the dialog behavior (never shown), and the unknown case (default allow, with reasons). Each of those choices could be argued; what cannot be argued is leaving them to whatever the code happens to do.</p>
+
+                        <p>Finally, keep the whole thing proportionate. I am one person with a day job, shipping a self-management app in the margins of the week. The compliance surface described here is real, but it is finite, and most of it is just writing down truthfully what the app does. The dangerous version of this release was never the one with extra dialogs and manifests. It was the one where I shipped AI everywhere, quickly, and let my declarations quietly become false. Slow is not the enemy of a solo developer. Surprised is.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="index.html">
+                            <small>← Previous</small>
+                            All articles
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>

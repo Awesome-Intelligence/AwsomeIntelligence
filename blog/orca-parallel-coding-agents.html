@@ -20,7 +20,7 @@
     <meta property="og:site_name" content="Awesome Intelligence">
     <meta property="og:locale" content="en_US">
     <meta property="article:published_time" content="2026-12-08">
-    <meta property="article:modified_time" content="2026-12-08">
+    <meta property="article:modified_time" content="2026-12-14">
     <meta property="article:author" content="Awesome Intelligence">
     <meta property="article:tag" content="AI Agents">
     <meta property="article:tag" content="Developer Tools">
@@ -131,7 +131,7 @@
         "description": "Orca (160,221 GitHub stars) is an agent IDE that runs several CLI coding agents at once — each in its own worktree, coordinated by one orchestrator you actually talk to. Dispatch from Slack, review diffs line by line, steer from your phone. The case for managed parallelism, and its costs.",
         "image": "https://awesomeintelligence.top/images/blog/orca-parallel-coding-agents-01.svg",
         "datePublished": "2026-12-08",
-        "dateModified": "2026-12-08",
+        "dateModified": "2026-12-14",
         "author": {
             "@type": "Organization",
             "name": "Awesome Intelligence",
@@ -227,7 +227,21 @@
 <li><strong>Parallelism multiplies review load.</strong> Three agents finishing at once means three diffs waiting for one pair of eyes. Orca's line-level review helps, but the bottleneck it cannot remove is you.</li>
 </ul>
 
-<h2>The takeaway</h2>
+<h2>Where parallel orchestration pays for itself</h2>
+
+                        <p>Orca pays for itself when your bottleneck has genuinely moved from writing code to coordinating it. The clearest signal is behavioural: you already run two or three agents at once, you already lose track of which terminal is waiting on you, and you have already had two agents edit the same files into a mess. At that point the costs Orca removes — collisions through isolated worktrees, context-switching through a single coordinator, work stalling when you leave the desk — are costs you are measurably paying every day. The checkout-bug pattern is the template: a fix, its regression tests, and its changelog are three separable pieces of work that one agent would do sequentially and three workers can do at once, with you reviewing results instead of narrating steps.</p>
+
+                        <p>The chat dispatch surface extends the same logic beyond your desk. Handing a well-scoped job — a failing test, a dependency upgrade, a small bug with a clear reproduction — to Orca from Slack, Linear, or a GitHub issue, and receiving a pull request, turns idle time and other people's reports into progress. Scheduled jobs make this routine rather than heroic: the weekday dependency upgrade that opens its own PR and routes failures back for a fix attempt is exactly the kind of maintenance that solo developers and small teams perpetually postpone. The phone supervision matters here too, not as a gimmick but as the difference between an agent that waits for your return and one that asks a one-sentence question and keeps moving.</p>
+
+                        <p>The fit is strongest for developers with multiple agent subscriptions already, a codebase with enough separable work to parallelize, and the review discipline to handle several diffs arriving together. If those three conditions hold, the coordinator model is a real multiplier.</p>
+
+                        <h2>Limits, and how it compares with the alternatives</h2>
+
+                        <p>The limits deserve the same specificity. Parallelism multiplies review load, and review is the one part that cannot be delegated to another agent without changing what review means. Three workers finishing together produce three diffs competing for one pair of eyes; if your review capacity is the true bottleneck, Orca will help you generate a larger queue faster. There is also an economic reality: it manages your subscriptions, it does not replace them, so running a fleet burns quota at fleet speed, and the bill for the underlying agents is unchanged. Add the housekeeping — workspaces accumulate and need cleaning — and the honest summary is that Orca trades terminal chaos for management overhead. That is a good trade at scale and a poor one below it.</p>
+
+                        <p>Compared with T3 Code, the distinction is coordination versus supervision. T3 Code is a remote control: it lets you approve, answer, and steer agents you launched, from anywhere. Orca goes further — it decomposes work, dispatches workers, and accepts jobs from chat — which makes it more powerful and more opinionated. If your problem is "my agent waits for me," T3 Code may be enough; if your problem is "I am the scheduler for a team of agents," Orca is aimed at you. Compared with single agents such as OpenCode, Crush, or Goose, Orca is not a substitute but a layer above them, and it inherits their strengths and weaknesses through whichever workers you assign. The practical test is simple: if you still work with one agent in one terminal, this is more machine than you need. If your screen already looks like an air-traffic control tower, Orca is the tower.</p>
+
+                        <h2>The takeaway</h2>
 <p>Orca's bet is that the scarce resource in AI coding is no longer generation — it is coordination. One coordinator, isolated worktrees, chat-based dispatch, phone-based supervision, and line-level review form a coherent answer to the specific chaos of running several agents at once. If you still work with a single agent in a single terminal, it is more machine than you need. If your screen already looks like an air-traffic control tower, Orca is what the tower was missing.</p>
 <p>Project: <a href="https://github.com/stablyai/orca">github.com/stablyai/orca</a> — 160,221 stars, verified December 7, 2026.</p>
                     </div>

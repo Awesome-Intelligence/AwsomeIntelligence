@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>Designing Sync for a Local-First App: Markdown Files, Your Own Drive or WebDAV, Conflict Copies, and the Honest Cost of End-to-End Encryption | Awesome Intelligence Blog</title>
+    <meta name="description" content="How I think about synchronization for Trace, my local-first self-management app: plain Markdown files, sync through storage the user already owns, visible conflict copies instead of silent merges, and why end-to-end encryption is a trade-off rather than a checkbox.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://blog.awesomeintelligence.top/blog/local-first-sync-design.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Designing Sync for a Local-First App: Markdown Files, Your Own Drive or WebDAV, Conflict Copies, and the Honest Cost of End-to-End Encryption">
+    <meta property="og:description" content="How I think about synchronization for Trace, my local-first self-management app: plain Markdown files, sync through storage the user already owns, visible conflict copies instead of silent merges, and why end-to-end encryption is a trade-off rather than a checkbox.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://blog.awesomeintelligence.top/blog/local-first-sync-design.html">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-14">
+    <meta property="article:modified_time" content="2026-12-14">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="Local-first software">
+    <meta property="article:tag" content="Sync">
+    <meta property="article:tag" content="Trace">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Designing Sync for a Local-First App: Markdown Files, Your Own Drive or WebDAV, Conflict Copies, and the Honest Cost of End-to-End Encryption">
+    <meta name="twitter:description" content="How I think about synchronization for Trace, my local-first self-management app: plain Markdown files, sync through storage the user already owns, visible conflict copies instead of silent merges, and why end-to-end encryption is a trade-off rather than a checkbox.">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Designing Sync for a Local-First App: Markdown Files, Your Own Drive or WebDAV, Conflict Copies, and the Honest Cost of End-to-End Encryption",
+        "description": "How I think about synchronization for Trace, my local-first self-management app: plain Markdown files, sync through storage the user already owns, visible conflict copies instead of silent merges, and why end-to-end encryption is a trade-off rather than a checkbox.",
+        "datePublished": "2026-12-14",
+        "dateModified": "2026-12-14",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://blog.awesomeintelligence.top/blog/local-first-sync-design.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+<!-- BEGIN ADSENSE (managed by adsense_inject.py) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7892828007840416"
+             crossorigin="anonymous"></script>
+    <!-- END ADSENSE -->
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">Designing Sync for a Local-First App: Markdown Files, Your Own Drive or WebDAV, Conflict Copies, and the Honest Cost of End-to-End Encryption</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-12-14">December 14, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">Local-first software</span>
+                        <span class="tag">Sync</span>
+                        <span class="tag">Trace</span>
+                    </div>
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <h2>Sync is where local-first promises go to be tested</h2>
+
+                        <p>It is easy to call an app local-first when it runs on one phone. The promise — your data lives on your device, in files you own, with no account and no server of mine holding your life — costs nothing until the second device arrives. Then a user asks the most reasonable question in software: I wrote a record on my phone this morning, so why can I not see it on my tablet tonight? Every local-first developer eventually stands at this fork. One road leads to building a sync service, which means accounts, servers, databases, and quietly becoming the custodian you promised not to be. The other road leads to designing sync that rides on storage the user already owns. This post is about the second road, which is the one I am building for Trace, my local-first self-management app, and about the trade-offs I have had to think through honestly rather than market away.</p>
+
+                        <p>A note on influences before I start: some of my thinking here was sharpened by studying how SoloMD approaches local files and user-controlled storage. I borrowed design ideas — the insistence that files stay plain and portable, that the user&#x27;s own storage is the sync layer — not code. Standing on shoulders is fine; pretending the shoulders are mine is not.</p>
+
+                        <h2>Start with the file, not the protocol</h2>
+
+                        <p>Trace stores goals, habits, records, and people notes as Markdown files. That choice, made for ownership and longevity, turns out to be the foundation of the sync design too. A Markdown file is a unit a human can understand: it has a name, a size, a modification time, and contents you can open anywhere. Syncing files is a problem the world already understands, with decades of tooling around it. Syncing rows inside a proprietary database is a problem only I can solve, on infrastructure only I operate, which is precisely the dependency local-first exists to avoid.</p>
+
+                        <p>So the design rule is simple to state: Trace syncs files, whole files, and never invents a second, hidden representation of your data for sync purposes. What you see in your folder is what moves. If you open the folder on a computer, you see the same goals and records the app sees, because there is only one copy of the truth and it is made of text. This also disciplines the data model. Anything that cannot survive being a readable file — opaque blobs, binary state, structures only the app can interpret — gets questioned early, because it would break the moment a user copies the folder somewhere else, which is a thing users of local-first software rightly feel entitled to do.</p>
+
+                        <p>File granularity matters more than it first appears. One giant file containing everything would make every sync a whole-life upload and every conflict a catastrophe. Thousands of tiny files would make sync slow and folders unreadable. My instinct is to mirror how a person would organize the material by hand: a file per goal, habit logs grouped sensibly, records by period, a note per person. The folder should look like something a thoughtful human maintained, because one day a human — possibly me, possibly a user migrating away — will maintain it by hand, and it should be a pleasure rather than an excavation.</p>
+
+                        <h2>Your drive, your WebDAV, your rules</h2>
+
+                        <p>If files are the unit, the transport can be storage the user already has. The design supports syncing through a drive the user controls — the folder-based services people already trust with their documents — and through WebDAV, the old, unfashionable protocol that lets a user point an app at a server they run or rent, from a home NAS to a hosted Nextcloud. I have a soft spot for WebDAV precisely because it is unfashionable: it is an open standard, implemented by countless servers, and it asks nothing of me. No partnership, no API keys, no platform approval. A user with a NAS in a closet can sync Trace across devices without my company existing at all, which is the strongest form of the local-first promise I know how to make.</p>
+
+                        <p>The user experience has to hide none of the important parts. Choosing a sync location should feel like choosing a folder, because it is choosing a folder. The app should say plainly where files will go, show when the last sync happened, and never silently relocate data to a place the user did not pick. I also believe sync must be optional in the strongest sense: Trace with sync never configured is a complete app, not a trial of the real one. The moment offline, single-device use feels like a degraded mode, the design has started serving the sync service instead of the person.</p>
+
+                        <p>There are practical wrinkles. Drive services differ in how they handle partial uploads, renamed files, and offline queues; WebDAV servers differ in how they report modification times and handle locking. A solo developer cannot test every combination, so the design has to be defensive: verify file integrity after transfer, treat timestamps as hints rather than truth, and assume any single sync pass can be interrupted by a tunnel, a dead battery, or an operating system with opinions about background work. Sync that only works when nothing goes wrong is a demo, not a feature.</p>
+
+                        <h2>Conflicts: show me both copies</h2>
+
+                        <p>Every sync system eventually faces the same moment: the same file changed in two places before either change could travel. Server-based apps resolve this invisibly, with last-writer-wins or clever merging, and the user never learns that a version of their words was discarded. For a self-management app, silent discard is the one unforgivable behavior. A record of my week is not a shopping list; if two versions exist, both were written by me, in good faith, and the app has no business deciding which of my reflections to erase.</p>
+
+                        <p>So Trace&#x27;s approach is the conflict copy: when a file has diverged, both versions are kept, side by side, clearly named, and the user merges them by reading — which, because the files are Markdown, they can do in any editor, with the difference visible as plain text. I know this sounds old-fashioned next to operational transforms and CRDTs, and for collaborative editing it would be. But Trace is a single-person system. Conflicts are rare, because one person rarely edits the same record on two devices in the same offline window. When they do happen, the cost of showing both copies is a minute of reading; the cost of a silent wrong merge is trust, which does not regenerate.</p>
+
+                        <p>That said, I do not romanticize manual merging. The app should make conflicts hard to create and easy to resolve: sync promptly when connectivity allows, make the conflict state obvious rather than burying it in a settings screen, and present the two versions in a way that highlights what actually differs. The design goal is not to celebrate conflicts but to be honest about them. A visible conflict copy says: something happened that needs your judgment. A silent overwrite says: we decided for you. For data this personal, only one of those sentences belongs in the product.</p>
+
+                        <p>There is a related discipline around deletion. Deleting a file on one device and having it resurrect from another is a classic sync ghost story, and the opposite — a deletion propagating further than intended — is worse. My bias is toward recoverability: deletions should be deliberate, visible, and reversible for a window of time, because in a file-based system the user&#x27;s folder is also their backup, and an app that can vaporize files across every device in one sync pass has too much power. Local-first software should be a careful guest in the user&#x27;s storage, not a landlord with a master key.</p>
+
+                        <h2>End-to-end encryption: the trade-off nobody should hand-wave</h2>
+
+                        <p>Sooner or later someone asks why the synced files are not end-to-end encrypted, and it is a fair question. If your records sit in a drive folder, whoever controls that drive can read them. Encryption before upload would close that hole. I have thought about this a great deal, and my conclusion is that E2EE in a file-based, user-owned system is a genuine trade-off with costs on both sides, not a checkbox that only cowardice leaves unticked.</p>
+
+                        <p>Consider what encryption does to the core promise. The reason Trace data is Markdown is that you can read it without Trace — in Obsidian, in a text editor, in twenty years. Encrypt the files and that readability dies: your folder becomes a set of opaque blobs that only Trace, holding the right key, can interpret. You have traded dependence on a drive provider for dependence on my app and your key management. Lose the key — a forgotten passphrase, a dead phone that held the only copy — and the data is not locked, it is gone, in a way no support email can fix. For a self-management archive meant to accumulate over years, unrecoverable loss is not a theoretical risk; it is the main thing the design exists to prevent.</p>
+
+                        <p>There are middle paths, and I keep them on the table: optional encryption for users who understand the key risk and want it anyway; encrypting only the most sensitive files; relying on encrypted storage at the drive or device level, which many users already have. What I resist is making E2EE the default and the marketing headline while burying the recovery consequences. The honest framing is a choice between two kinds of safety: safety from readers you did not invite, and safety from losing your own history. Different users will choose differently, and a local-first app should let them — with the consequences explained in the same size type as the benefits.</p>
+
+                        <p>It is also worth saying plainly what the threat model actually is for most people. The realistic risks to a goals-and-habits archive are a lost phone, a dead drive, a lapsed subscription at a company that held the only copy, and an app that shut down. Against those, plain files in storage you control, copied in more than one place, are remarkably strong. Against a determined adversary with access to your drive account, they are weak, and encryption is the answer. Designing for the first set of risks while being honest about the second is, I believe, the right priority for this kind of tool — provided the honesty is real and the option remains open.</p>
+
+                        <h2>What this design refuses to become</h2>
+
+                        <p>Every sync design is also a list of refusals. Mine refuses accounts, because an account would make me the gatekeeper of data I promised not to hold. It refuses a proprietary sync protocol, because a protocol only I implement is a lock-in with better branding. It refuses silent conflict resolution, because my users&#x27; words are not mine to discard. And it refuses to treat the user&#x27;s folder as a cache of some truer database elsewhere, because there is no elsewhere.</p>
+
+                        <p>The cost of these refusals is real. I cannot offer the magic of changes appearing instantly on every device with zero setup, because that magic is performed by servers I have chosen not to run. I cannot recover data for a user who loses every copy, because I never had a copy. Some users will find the folder-choosing, conflict-reading reality of this design too manual, and for them a polished cloud product is genuinely the better tool. I would rather lose those users honestly than win them by quietly rebuilding the cloud inside a local-first costume.</p>
+
+                        <p>What I get in return is a system whose failure modes I can explain in one breath and whose promises do not depend on my company&#x27;s survival. Your files, in your storage, synced by tools you chose, readable by software that has not been written yet. If Trace disappeared tomorrow, your goals and records would still be sitting in your folder, in plain text, exactly where you left them. Sync, designed this way, is not a service I sell you. It is a property of owning your files — and that, in the end, is the whole idea.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="index.html">
+                            <small>← Previous</small>
+                            All articles
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>

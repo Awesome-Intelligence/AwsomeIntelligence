@@ -20,7 +20,7 @@
     <meta property="og:site_name" content="Awesome Intelligence">
     <meta property="og:locale" content="en_US">
     <meta property="article:published_time" content="2026-12-08">
-    <meta property="article:modified_time" content="2026-12-08">
+    <meta property="article:modified_time" content="2026-12-14">
     <meta property="article:author" content="Awesome Intelligence">
     <meta property="article:tag" content="AI Agents">
     <meta property="article:tag" content="Developer Tools">
@@ -131,7 +131,7 @@
         "description": "T3 Code (92,570 GitHub stars) does not sell you another AI model. It takes the coding agents already logged in on your computer — Claude Code, Codex, OpenCode and six more — and puts their threads, approvals and diffs on your phone. What that separation of runtime and remote gets right, and where it stops.",
         "image": "https://awesomeintelligence.top/images/blog/t3-code-remote-control-coding-agents-01.svg",
         "datePublished": "2026-12-08",
-        "dateModified": "2026-12-08",
+        "dateModified": "2026-12-14",
         "author": {
             "@type": "Organization",
             "name": "Awesome Intelligence",
@@ -226,7 +226,21 @@
 <li><strong>Remote approval is still approval.</strong> The phone makes it easy to tap Allow. The discipline of reading the command before you do remains entirely yours — arguably more important when the tap happens on a sidewalk.</li>
 </ul>
 
-<h2>Who it is for</h2>
+<h2>Where the remote-control model pays off</h2>
+
+                        <p>T3 Code pays off in the gaps of a working day, and it is worth enumerating them because they are where agent time quietly dies. The agent that stops for approval ten minutes after you leave for lunch. The clarifying question that sits unanswered through a meeting. The long task you do not start at 5 p.m. because you cannot supervise it, so the machine idles all evening. None of these are model problems; the intelligence was available and the permission was not. A phone that can approve a command, answer a question, and show the state of every thread converts those gaps back into working time, and across a week the recovered hours are the product.</p>
+
+                        <p>The model also fits how experienced agent users actually accumulate subscriptions. Many developers now hold two or three — one agent that reasons best, one that is cheapest for routine work, one their employer provides — and the friction is not capability but switching: three interfaces, three histories, re-explaining the task each time you move. A single thread list with handoff between agents turns that portfolio into one workspace. Starting a task with the fast agent, handing the hard middle section to the strong one, and returning for the cleanup becomes a normal manoeuvre instead of a restart. The per-thread worktree isolation and the diff panel complete the loop, so the phone is not just an alarm bell but a place where finished work can be inspected, committed, and turned into a pull request.</p>
+
+                        <p>The best fit, then, is a developer whose agents already run for long stretches, who is away from the desk in predictable gaps, and whose machine can stay on and reachable — or who is willing to park the runtime on an always-on box.</p>
+
+                        <h2>Limits, and how it compares with the alternatives</h2>
+
+                        <p>The limits are structural and should be weighed before adoption. Your computer is the server, so its sleep settings, network, and uptime become part of your toolchain; a closed laptop lid is a stopped team unless you plan around it. The software is pre-1.0 with an aggressive release cadence and thousands of open issues, which means behaviour can change under you and teams should pin versions rather than chase every release. Remote approval also carries a human risk that no interface can remove: the easier it is to tap Allow from a sidewalk, the more discipline reading the actual command requires. Permission modes help by reserving cards for decisions that matter, but the final judgement is still yours, now made on a smaller screen.</p>
+
+                        <p>Compared with Orca, T3 Code supervises rather than coordinates: it does not decompose a job and dispatch a fleet, it keeps the agents you launched moving and reachable. Choose Orca when scheduling several agents is the pain; choose T3 Code when waiting on one or two is. Compared with the agents themselves — OpenCode, Crush, Goose, and the commercial CLIs — it is a layer above, adding no intelligence and assuming you already have subscriptions worth supervising. Compared with simply using an agent's own mobile or web interface, where one exists, T3 Code's advantage is neutrality: one control plane across nine agents instead of a separate remote for each. If you use a single agent at your desk in an IDE, it solves a problem you do not have. If your bottleneck has become your own presence, it removes a tax you may not have noticed you were paying.</p>
+
+                        <h2>Who it is for</h2>
 <p>If your day already runs through CLI agents and your bottleneck has quietly become <em>waiting</em> — for approvals, for questions, for the moment you get back to your desk — T3 Code removes a tax you may not have noticed you were paying. If you use one agent, at your desk, in an IDE, it solves a problem you do not have. The project is also a useful signal about where this category is heading: the runtime and the remote are separating, and the winners will be the tools that treat your attention — not the model's tokens — as the scarce resource.</p>
 <p>Project: <a href="https://github.com/pingdotgg/t3code">github.com/pingdotgg/t3code</a> — 92,570 stars, MIT license, verified December 8, 2026.</p>
                     </div>

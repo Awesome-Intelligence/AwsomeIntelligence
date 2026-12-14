@@ -20,7 +20,7 @@
     <meta property="og:site_name" content="Awesome Intelligence">
     <meta property="og:locale" content="en_US">
     <meta property="article:published_time" content="2026-12-08">
-    <meta property="article:modified_time" content="2026-12-08">
+    <meta property="article:modified_time" content="2026-12-14">
     <meta property="article:author" content="Awesome Intelligence">
     <meta property="article:tag" content="AI Agents">
     <meta property="article:tag" content="Developer Tools">
@@ -131,7 +131,7 @@
         "description": "Crush (29,297 GitHub stars) is Charm's terminal coding agent: multi-model with mid-session switching, session-based work, LSP-enhanced context, MCP extensibility — and the best interface craft in its category. It runs in every terminal, including Windows and Android. Why polish is a feature, not a garnish.",
         "image": "https://awesomeintelligence.top/images/blog/crush-terminal-coding-agent-01.svg",
         "datePublished": "2026-12-08",
-        "dateModified": "2026-12-08",
+        "dateModified": "2026-12-14",
         "author": {
             "@type": "Organization",
             "name": "Awesome Intelligence",
@@ -215,7 +215,21 @@
 <h2>So, is polish a feature?</h2>
 <p>The case for yes is practical. Agent sessions are long, dense, and error-prone to read; an interface that renders state clearly, switches models without ceremony, and keeps sessions legible reduces the supervision tax that dominates real agent work. Charm's two decades of terminal-UI craft are visible in exactly those places. The case for caution is equally practical: Crush is a younger, smaller ecosystem than the giants in this category, its model-provider business (Hyper) is newer still, and if your priority is the largest community and the most battle-tested integrations, the bigger projects hold the edge. Its documentation site is thorough — configuration, providers, integrations, plugins, a server mode with an HTTP API — but the network effects are not yet what they are for the leaders.</p>
 
-<h2>The takeaway</h2>
+<h2>Where Crush fits best in a real workflow</h2>
+
+                        <p>The strongest case for Crush is not a single feature but a pattern of work: long, supervised sessions in a terminal you already live in, across more than one machine and more than one model. If your day moves between a Mac at a desk, a Linux box over SSH, and occasionally a phone terminal while something compiles, an agent that behaves identically in all three places removes a surprising amount of friction. You stop relearning keybindings per environment and stop translating your mental model of "what is the agent doing right now" between interfaces. Session separation reinforces this: keeping the refactor, the bug hunt, and the documentation pass in distinct contexts means you can leave one mid-thought and return without the others polluting it.</p>
+
+                        <p>Model switching mid-session is the other workflow that benefits in practice rather than in a feature list. A common economical pattern is to draft and explore with a cheaper, faster model, then hand the hard reasoning step — the gnarly type error, the concurrency bug, the migration plan — to a stronger model without losing the conversation that produced the context. Tools that force you to restart when you change models quietly discourage that pattern, so you either overspend on every step or underspend on the step that mattered. Crush makes the switch cheap enough that you actually do it, and the LSP grounding helps whichever model you pick, because definitions and diagnostics come from the project itself rather than from the model's guess about your codebase.</p>
+
+                        <p>It also fits developers who want an agent that can be notified, not just invoked. MCP servers pushing events into a session — a failed CI run, a webhook — point toward a workflow where the agent reacts to the world while you do something else, then presents you with a summary and a proposed fix. That is early, and you should treat it as an experiment rather than a foundation, but if your work is interrupt-driven, it is a genuinely different shape from a chat box waiting for instructions.</p>
+
+                        <h2>Limits, and how it compares with the alternatives</h2>
+
+                        <p>The limits follow from the same choices. Crush is a terminal tool first, so if your debugging life depends on a graphical IDE — visual breakpoints, rich diff views, drag-and-drop refactoring — Crush complements that environment rather than replacing it, and you will feel the seam. Its ecosystem is smaller than the category leaders, which shows up in the long tail: fewer community plugins, fewer answered questions when you hit an obscure configuration problem at midnight, and integrations that arrive later. Hyper, Charm's own model provider, is convenient and thoughtfully priced, but it is also new; teams with procurement requirements may prefer to bring an established provider and treat Hyper as optional, which, to Charm's credit, the product allows.</p>
+
+                        <p>Against OpenCode, the comparison is scale versus finish. OpenCode offers the larger community, the build/plan permission split, and the momentum of a much bigger project; Crush offers a more polished interface, broader platform coverage, and session and model handling that feel designed rather than accumulated. Against a generalist like Goose, Crush is narrower by intent: it is a coding agent, and it does not try to run your research or your data analysis. Against orchestration layers such as Orca or remote controls such as T3 Code, it is not really a competitor at all — those tools manage several agents, and Crush is one of the agents they might manage. The practical question is therefore not "is Crush the best agent" but "is the daily feel of the tool worth a smaller ecosystem." For developers who spend hours a day watching an agent work, that trade is often worth it. For teams standardizing on the largest possible support surface, it may not be.</p>
+
+                        <h2>The takeaway</h2>
 <p>Choose Crush if you live in terminals across several platforms, switch models often, and feel the daily friction of ugly agent tooling more than you fear a smaller ecosystem. It is also the easiest recommendation in this group for a specific person: the developer who has bounced off terminal agents because they felt like prototypes. Crush is what the category looks like when someone sweats the interface — and it makes a persuasive argument that in agent tools, where you spend hours watching another mind work, the interface <em>is</em> a capability.</p>
 <p>Project: <a href="https://github.com/charmbracelet/crush">github.com/charmbracelet/crush</a> — 29,297 stars, verified December 8, 2026.</p>
                     </div>
