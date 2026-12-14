@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="Awesome Intelligence">
+    <title>Building Trace, a Local-First Self-Management App With No Account and Markdown Data You Own | Awesome Intelligence Blog</title>
+    <meta name="description" content="Why I am building Trace as a local-first self-management app with no account, no cloud database of your life, and Markdown files you can read, move, and keep.">
+    <meta name="author" content="Awesome Intelligence">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://blog.awesomeintelligence.top/blog/trace-local-first-no-account.html">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Building Trace, a Local-First Self-Management App With No Account and Markdown Data You Own">
+    <meta property="og:description" content="Why I am building Trace as a local-first self-management app with no account, no cloud database of your life, and Markdown files you can read, move, and keep.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://blog.awesomeintelligence.top/blog/trace-local-first-no-account.html">
+    <meta property="og:site_name" content="Awesome Intelligence">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-14">
+    <meta property="article:modified_time" content="2026-12-14">
+    <meta property="article:author" content="Awesome Intelligence">
+    <meta property="article:tag" content="Trace">
+    <meta property="article:tag" content="Local-first software">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Building Trace, a Local-First Self-Management App With No Account and Markdown Data You Own">
+    <meta name="twitter:description" content="Why I am building Trace as a local-first self-management app with no account, no cloud database of your life, and Markdown files you can read, move, and keep.">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="../images/logo.jpg">
+    <link rel="apple-touch-icon" href="../images/logo.jpg">
+
+    <!-- Site styles (shared with the main site) -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <!-- Article-only components, built on the site's design tokens -->
+    <style>
+        .post-wrap { max-width: 820px; margin: 0 auto; }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: var(--background-secondary);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .post-hero-img { width: 100%; margin: var(--space-xl) 0; border-radius: var(--radius-lg); }
+        .post-body { font-size: 17px; line-height: 1.75; }
+        .post-body p { margin-bottom: var(--space-lg); }
+        .post-body h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: var(--space-2xl) 0 var(--space-md);
+            color: var(--text-primary);
+        }
+        .post-body h3 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: var(--space-xl) 0 var(--space-sm);
+            color: var(--text-primary);
+        }
+        .post-body ul, .post-body ol { margin: 0 0 var(--space-lg) var(--space-lg); }
+        .post-body li { margin-bottom: var(--space-sm); }
+        .post-body img { margin: var(--space-xl) auto; border-radius: var(--radius-lg); }
+        .post-body a { color: var(--text-primary); font-weight: 500; }
+        .post-body code {
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.92em;
+            background: var(--background-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .post-body pre {
+            background: var(--background-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            overflow-x: auto;
+            margin-bottom: var(--space-lg);
+        }
+        .post-body pre code { background: none; padding: 0; }
+        .post-body blockquote {
+            border-left: 3px solid var(--border-color);
+            padding-left: var(--space-lg);
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-lg);
+        }
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-lg);
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+        .post-nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 45%;
+        }
+        .post-nav a:hover { color: var(--text-secondary); }
+        .post-nav .next { text-align: right; margin-left: auto; }
+        .post-nav small { display: block; color: var(--text-secondary); font-weight: 400; margin-bottom: 4px; }
+    </style>
+
+    <!-- Structured data: Article -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Building Trace, a Local-First Self-Management App With No Account and Markdown Data You Own",
+        "description": "Why I am building Trace as a local-first self-management app with no account, no cloud database of your life, and Markdown files you can read, move, and keep.",
+        "datePublished": "2026-12-14",
+        "dateModified": "2026-12-14",
+        "author": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "alternateName": "AI不够酷",
+            "url": "https://awesomeintelligence.top/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Awesome Intelligence",
+            "url": "https://awesomeintelligence.top/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://awesomeintelligence.top/images/logo.jpg"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://blog.awesomeintelligence.top/blog/trace-local-first-no-account.html"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+<!-- BEGIN ADSENSE (managed by adsense_inject.py) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7892828007840416"
+             crossorigin="anonymous"></script>
+    <!-- END ADSENSE -->
+</head>
+<body>
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header / navigation (same structure as the main site) -->
+    <header role="banner">
+        <div class="container header-container">
+            <a href="../index.html" class="logo" aria-label="Back to homepage">AI不够酷</a>
+            <nav class="nav-links" role="navigation" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#agent">Agent Universe</a>
+                <a href="../index.html#ai-applications">Apps</a>
+                <a href="index.html">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" role="main">
+        <section class="module-section">
+            <div class="container">
+                <article class="post-wrap">
+                    <div class="section-title" style="text-align: left; margin-bottom: var(--space-xl);">
+                        <h2 style="font-size: 40px; line-height: 1.15;">Building Trace, a Local-First Self-Management App With No Account and Markdown Data You Own</h2>
+                    </div>
+
+                    <div class="post-meta">
+                        <time datetime="2026-12-14">December 14, 2026</time>
+                        <span>by Awesome Intelligence</span>
+                        <span class="tag">Trace</span>
+                        <span class="tag">Local-first software</span>
+                    </div>
+
+                    <!-- ADSENSE SLOT: in-article, below hero image — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <div class="post-body">
+                        <p>Most self-management apps ask for the same thing before they let you manage anything: an account. Give us your email, pick a password, verify the code, accept the terms, and only then may you write down a goal. I have gone through that ritual so many times that I stopped noticing how strange it is. A tool that is supposed to help me understand my own life begins by asking me to hand a copy of that life to somebody else's server.</p>
+
+                        <p>Trace is my attempt to build the opposite kind of tool. It is a local-first personal self-management app — goals, habits, records across different time scales, the people in my life, and AI assistance where it actually helps — built around a simple rule: no account, no cloud database of your life, and your data stored as Markdown files that you own. I am building it as an independent developer, one person, across Android, iOS, a WeChat mini program, and an Obsidian plugin. This post is about why I made those choices, what they cost, and what I have learned from living with them.</p>
+
+                        <h2>The account wall is a design decision, not a law of nature</h2>
+
+                        <p>When I started sketching Trace, the first screen I drew was not a dashboard. It was the first-run experience, because that is where most apps quietly reveal what they think of you. The conventional flow is a sign-up form. The reasoning is always practical: accounts enable sync, accounts enable recovery, accounts enable analytics, accounts enable a business model. All of that is true, and none of it is about the person holding the phone.</p>
+
+                        <p>I kept asking a simpler question: what does a goal tracker actually need from a server? A goal is a sentence and a deadline. A habit is a name and a series of check-ins. A record of my week is a few paragraphs. None of this is large, none of it needs to be computed in a data center, and none of it becomes more useful because a company can read it. The server is there for the company's convenience, and the account is the key that ties my data to their convenience.</p>
+
+                        <p>So Trace has no account. You open it and you start. There is no email to verify, no password to forget, no session that expires at the exact moment you want to write something down. That sounds like a small thing until you compare it with the alternative I have lived with for years: opening an app to capture a thought and being met by a login screen, a verification code, and a forgotten password flow. The thought does not survive that. A self-management tool that loses your thoughts at the door is failing at its only job.</p>
+
+                        <p>Removing the account also removes a whole category of anxiety that I think many people feel but rarely articulate. If there is no account, there is nothing to be locked out of. There is no subscription lapse that turns your own history into a hostage, no company shutdown announcement that gives you a deadline to export your life, no terms-of-service update that quietly changes what your records are for. The app can disappear tomorrow and the data remains exactly where it always was: with you.</p>
+
+                        <h2>Why Markdown, of all formats</h2>
+
+                        <p>Local storage alone is not enough. Plenty of apps store data locally in a proprietary database that only they can read, which means your data is on your device but still not really yours. If the app dies, the file is a locked box. I wanted a format that would still make sense if Trace vanished, if I switched phones, or if I simply wanted to read my own records with a different tool. That is why Trace stores data as Markdown.</p>
+
+                        <p>Markdown is almost embarrassingly plain. A goal is a heading and some text. A habit log is a list. A note about a person is a paragraph you can open in any text editor ever made. There is no schema to reverse-engineer and no export button to hunt for, because the file already is the export. When I open my Trace data folder, I am not looking at a backup of my life. I am looking at my life, in a form I can read.</p>
+
+                        <p>This choice shapes the product in ways I did not fully expect. Because the data is plain text, it composes with everything else I already use. I can keep the files in a folder that syncs through a drive I control, or inside an Obsidian vault, and search across my goals, my notes, and my records with the same tools. I can grep my own history. I can diff it. I can hand a single file to an AI assistant and ask it to summarize a month, without granting some platform permanent access to everything. Plain text is the most durable API ever invented, and building on it means Trace is a lens over my files rather than a vault that swallows them.</p>
+
+                        <p>There are trade-offs, and I would rather name them than hide them. Plain files are not a database, so anything that needs fast, complex queries has to be designed with care. Two devices editing the same file at the same moment can conflict in ways a server would have smoothed over. And Markdown has no opinion about structure, which means I have to be disciplined about conventions — how a habit check-in is written, how a goal links to its records — so that the app can read back what it wrote, and so that a human opening the file years later can still understand it. I consider that discipline a feature. It forces the data model to stay honest and legible.</p>
+
+                        <h2>One life, several time scales</h2>
+
+                        <p>The other idea at the center of Trace is that self-management is not one activity but several, running at different speeds. A habit lives at the scale of a day. A goal lives at the scale of a quarter or a year. A record — a weekly review, a monthly summary, a note about how a project actually went — lives somewhere in between. Most apps pick one of these scales and force the others into it. Habit trackers turn goals into streaks. Task managers turn a life into a list. Journaling apps collect days but never connect them to the intentions behind them.</p>
+
+                        <p>I wanted one place where those scales touch each other. A goal in Trace is not just a target; it accumulates records over time, so when I review it I see the path, not just the distance remaining. Habits connect upward to the goals they serve, which changes how a missed day feels: it is information about a system, not a broken streak to feel guilty about. And the records I write at the end of a week or a month become the raw material for honest reviews, because they were written close to the events instead of reconstructed from memory later.</p>
+
+                        <p>The people module came from the same frustration. I kept losing track of relationships in a way that felt both careless and avoidable — not the close people I talk to constantly, but the wider circle: former colleagues, friends in other cities, people I met once and genuinely liked. A contacts app stores how to reach someone. It does not help me remember when we last spoke, what they were working on, or that I meant to check in. Trace treats people as part of self-management rather than a separate address book, with simple rhythms for staying in touch that I set myself. It is deliberately not a CRM. Nobody wants to feel managed, and I do not want to manage anyone. I just want a gentle memory aid for relationships I value, stored in files I control rather than in a social graph someone else monetizes.</p>
+
+                        <h2>Where AI fits, and where it does not</h2>
+
+                        <p>Trace includes AI assistance, and I thought hard about what that should mean in a local-first app. The obvious version — send everything to a model, let it organize your life — contradicts the entire premise. If the data never leaves the device by default, then AI has to be an invited guest, not a resident.</p>
+
+                        <p>My rule is that AI in Trace works on what I explicitly give it, for a purpose I explicitly choose: summarizing a period I select, helping me draft a review from my own records, spotting patterns across entries I point it at. The Markdown foundation makes this natural. Because my data is readable text, I can see exactly what would be shared before I share it. There is no invisible pipeline. That transparency matters more to me than any particular model or feature, because the moment an AI feature requires quietly uploading my whole history, it has stopped being assistance and become extraction with a friendly interface.</p>
+
+                        <p>I am also skeptical of AI that manages me. I do not want an app that generates goals for me, grades my weeks, or nudges me with motivational copy written by a language model. The value of a self-management system is that the intentions are mine. Where AI earns its place is in reducing the friction of reflection — turning scattered records into a summary I can react to, asking a good question about a pattern I had not noticed. The judgment stays with me. That boundary is a product decision I intend to keep even when the opposite would be easier to market.</p>
+
+                        <h2>Building for many platforms as one person</h2>
+
+                        <p>Trace exists across Android, iOS, a WeChat mini program, and an Obsidian plugin, and people reasonably ask whether that is madness for a solo developer. Partly, yes. Each platform has its own conventions, its own review process, its own way of handling files and permissions. But the multi-platform push follows directly from the local-first idea. If the data is plain Markdown that belongs to the user, then the app is just one of several possible windows onto that data. An Obsidian plugin makes sense because many people already keep their notes there; Trace can meet them inside their vault instead of demanding they move. A mini program makes sense as a lightweight entry point in an ecosystem where that is how people actually open tools. The phone apps are where daily check-ins happen.</p>
+
+                        <p>The discipline this requires is to keep the core small and shared in spirit even when the code differs: the same data conventions, the same respect for files, the same refusal to require an account. When a platform's constraints push against those principles — and they do — I would rather ship a smaller, honest version on that platform than compromise the principle everywhere. Being one person is a constraint, but it is also a kind of clarity. There is no growth team asking for an account wall to improve conversion, no analytics requirement dictating the data model. The roadmap is whatever makes the tool more trustworthy and more useful, in that order.</p>
+
+                        <h2>What I have learned so far</h2>
+
+                        <p>Building Trace has taught me that privacy in software is mostly not about encryption or policy pages. It is about defaults. Does the app work before it knows who you are? Does your data remain readable without the app? Can you leave without asking permission? Those three questions, answered honestly, do more for a user than any privacy policy I could write.</p>
+
+                        <p>It has also taught me that constraints are a design tool. No account means onboarding has to be instant, so the first screen has to be useful immediately. Markdown storage means the data model has to be legible, so features that only make sense inside a proprietary database get questioned early. One developer means every feature has to justify its maintenance cost forever, so the feature list stays short and the core stays sharp. I did not choose these constraints to be virtuous. I chose them because they produce the kind of software I want to use.</p>
+
+                        <p>Trace will not be for everyone. If you want a team workspace, real-time collaboration, or a service that remembers everything for you across every device without you thinking about files at all, a cloud product will serve you better, and there are good ones. But if you have ever hesitated before typing something honest into an app because you were not sure where it would end up, or lost years of records when a service shut down, or simply wanted your goals and habits and relationships in files you can open, copy, and keep — that is the person I am building for, because that person is me.</p>
+
+                        <p>Your life, in plain text, on your device, with no account standing between you and it. That is the whole pitch. Everything else is just building it well.</p>
+                    </div>
+
+                    <!-- ADSENSE SLOT: end of article — paste the AdSense ad unit code here once the account is approved. Do not add any ad code before approval. -->
+
+                    <!-- Previous / next navigation -->
+                    <nav class="post-nav" aria-label="More articles">
+                        <a class="prev" href="index.html">
+                            <small>← Previous</small>
+                            All articles
+                        </a>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to top -->
+    <button class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+    <!-- Footer (same structure as the main site) -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">AI不够酷</span>
+                    <p>Awesome Intelligence — an indie studio building AI media, AI apps, and agent systems.</p>
+                    <div class="footer-text-links">
+                        <a href="https://blog.csdn.net/zlt501962603" target="_blank" rel="noopener noreferrer">CSDN</a>
+                        <a href="https://www.zhihu.com/people/jablack" target="_blank" rel="noopener noreferrer">Zhihu</a>
+                        <a href="https://github.com/Awesome-Intelligence" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-link-group">
+                        <h4>Products</h4>
+                        <ul>
+                            <li><a href="../index.html#agent">Agent Universe</a></li>
+                            <li><a href="../index.html#ai-applications">Apps</a></li>
+                            <li><a href="index.html">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-link-group">
+                        <h4>About</h4>
+                        <ul>
+                            <li><a href="../about.html">About Us</a></li>
+                            <li><a href="../privacy.html">Privacy Policy</a></li>
+                            <li><a href="../contact.html">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Awesome Intelligence （AI不够酷）. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+    <script src="../js/navigation.js" defer></script>
+</body>
+</html>
